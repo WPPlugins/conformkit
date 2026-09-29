@@ -1,0 +1,178 @@
+# Copyright (C) 2026 Andrea Creative Soft Design
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: ConformKit 0.1.1\n"
+"Report-Msgid-Bugs-To: https://conformkit.eu\n"
+"POT-Creation-Date: 2026-09-26T08:17:13+00:00\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: ACSD\n"
+"X-Domain: conformkit\n"
+
+#: includes/class-conformkit-notice.php:49 includes/class-conformkit-settings.php:109
+msgid "ConformKit: the official Commission files are not installed yet. Open ConformKit in the admin menu."
+msgstr ""
+
+#: includes/class-conformkit-notice.php:60
+msgid "Harmonised notice on the legal guarantee of conformity"
+msgstr ""
+
+#: includes/class-conformkit-notice.php:64
+msgid "Official text of the regulation"
+msgstr ""
+
+#: includes/class-conformkit-notice.php:109 includes/class-conformkit-notice.php:157
+msgid "Legal guarantee"
+msgstr ""
+
+#: includes/class-conformkit-notice.php:139
+msgid "Your legal guarantee of conformity"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:20 includes/class-conformkit-settings.php:21 includes/class-conformkit-settings.php:149
+msgid "ConformKit"
+msgstr ""
+
+#. translators: %s: the missing language(s), e.g. "Français (FR), Nederlands (NL)"
+#: includes/class-conformkit-settings.php:85
+#, php-format
+msgid "The notice is shown in English because the file for %s is missing. The regulation requires the language of the country where the goods are offered."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:125
+msgid "Open ConformKit"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:134
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:153
+msgid "The official Commission files are missing."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:154
+msgid "Place them as assets/notices/<language>/notice.jpg before the notice can be displayed. ConformKit never draws its own version of the notice."
+msgstr ""
+
+#. translators: %1$d: number of languages, %2$s: the site's languages, e.g. "Français (FR), Nederlands (NL)"
+#: includes/class-conformkit-settings.php:166
+#, php-format
+msgid "Official files installed for %1$d languages. This site currently shows: %2$s."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:180
+msgid "Language"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:183
+msgid "Follow the site language"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:190
+msgid "The notice must be in the language of the country where the goods are offered. WPML and Polylang are followed automatically."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:194
+msgid "Where to show it"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:198
+msgid "Link in the footer"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:202
+msgid "Reminder next to the WooCommerce checkout"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:204
+msgid "The shortcode [conformkit_notice] places it anywhere else."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:209
+msgid "Notice page"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:221
+msgid "Legal"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:223
+msgid "The notice and label templates are published by the European Commission and reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent product and is not affiliated with, nor endorsed by, the European Commission. Responsibility for the data entered and for displaying the notice correctly remains with the trader."
+msgstr ""
+
+#: includes/class-conformkit-settings.php
+msgid "Reminder at the WooCommerce checkout"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "The shortcode [conformkit_notice] places the notice itself anywhere else."
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "Where the link points"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "The page created by ConformKit"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "A page of my own"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "The page you point to must display the notice itself."
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "The regulation requires the notice to be shown, not merely linked. ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page."
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "Do not show"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "Text only"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "Icon and text"
+msgstr ""
+
+
+#: includes/class-conformkit-settings.php
+msgid "Icon only"
+msgstr ""
+
+#: includes/class-conformkit-notice.php
+msgid "Go to the page"
+msgstr ""
+
+#: includes/class-conformkit-notice.php
+msgid "Open the notice in a popup"
+msgstr ""
+
+#: includes/class-conformkit-notice.php
+msgid "The popup shows the official notice without taking the customer away from the checkout. Without JavaScript the link still opens the page."
+msgstr ""
+
+#: includes/class-conformkit-notice.php
+msgid "Close"
+msgstr ""
+
+#: includes/class-conformkit-notice.php
+msgid "Open the full page"
+msgstr ""

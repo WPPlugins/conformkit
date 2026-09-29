@@ -1,0 +1,89 @@
+/* ACSD - ConformKit, stiluri minime. Fără dependențe, fără fonturi externe. */
+.conformkit-notice {
+	margin: 1.5rem 0;
+	max-width: 48rem;
+}
+.conformkit-notice__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid rgba(0, 0, 0, .1);
+}
+.conformkit-notice__link {
+	margin: .5rem 0 0;
+	font-size: .9em;
+}
+.conformkit-footer-link,
+.conformkit-checkout {
+	margin: .75rem 0;
+	font-size: .9em;
+}
+/* ACSD - Icoana din footer si checkout. Mosteneste culoarea linkului. */
+.conformkit-has-icon a {
+	display: inline-flex;
+	align-items: center;
+	gap: .4em;
+	text-decoration-thickness: from-font;
+}
+.conformkit-icon {
+	flex: none;
+	width: 1.35em;
+	height: 1.35em;
+}
+.conformkit-icon-only .conformkit-icon {
+	width: 1.7em;
+	height: 1.7em;
+}
+
+/* ACSD - Popup-ul cu anuntul. <dialog> nativ, fara dependinte. */
+#conformkit-dialog {
+	width: min(48rem, calc(100vw - 2rem));
+	max-height: calc(100vh - 2rem);
+	padding: 0;
+	border: 0;
+	border-radius: .5rem;
+	box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, .3);
+	background: #fff;
+	color: #111;
+	overflow: auto;
+}
+#conformkit-dialog::backdrop {
+	background: rgba(0, 0, 0, .6);
+}
+.conformkit-dialog__bar {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding: .5rem;
+	position: sticky;
+	top: 0;
+	background: #fff;
+}
+.conformkit-dialog__close {
+	appearance: none;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	font-size: 1.5rem;
+	line-height: 1;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	cursor: pointer;
+	color: inherit;
+	border-radius: .25rem;
+}
+.conformkit-dialog__body {
+	padding: 0 1rem 1rem;
+}
+.conformkit-dialog__body img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.conformkit-dialog__links {
+	margin: .75rem 0 0;
+	font-size: .9em;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 1rem;
+}
