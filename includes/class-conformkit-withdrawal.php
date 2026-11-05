@@ -1,0 +1,770 @@
+<?php
+/**
+ * ACSD - Butonul de retragere: Directiva (UE) 2023/2673, art. 11a din Directiva 2011/83/UE.
+ * Pasul 1: declarația (nume, comandă, email). Pasul 2: „Confirmați retragerea aici”.
+ * Declarația se salvează înainte de orice email; clientul primește confirmarea pe email.
+ *
+ * @package ConformKit
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class ConformKit_Withdrawal {
+
+	const SHORTCODE  = 'conformkit_withdrawal';
+	const TOKEN_TTL  = 1800;
+	const RATE_LIMIT = 10;
+
+	/**
+	 * ACSD - Rezultatul cererii curente, afișat de shortcode.
+	 *
+	 * @var array<mixed>
+	 */
+	protected static $state = array();
+
+	/**
+	 * @return void
+	 */
+	public static function init() {
+		add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
+
+		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_enabled' ) ) {
+			return;
+		}
+
+		add_action( 'template_redirect', array( __CLASS__, 'handle' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'footer_link' ), 12 );
+		add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'account_action' ), 10, 2 );
+		add_action( 'woocommerce_email_after_order_table', array( __CLASS__, 'email_link' ), 20, 4 );
+	}
+
+	/**
+	 * ACSD - Linkul către pagină; cu comandă și cheie, formularul vine completat.
+	 *
+	 * @param WC_Order|null $order Comanda.
+	 * @return string
+	 */
+	public static function url( $order = null ) {
+		$page_id = ConformKit_Shop_Settings::page_id();
+		if ( ! $page_id ) {
+			return '';
+		}
+		$url = get_permalink( $page_id );
+		if ( $order instanceof WC_Order ) {
+			$url = add_query_arg(
+				array(
+					'order' => $order->get_id(),
+					'key'   => $order->get_order_key(),
+				),
+				$url
+			);
+		}
+		return $url;
+	}
+
+	/**
+	 * @return void
+	 */
+	public static function enqueue() {
+		if ( 'yes' === ConformKit_Shop_Settings::get( 'withdrawal_footer' ) || self::is_form_page() ) {
+			wp_enqueue_style( 'conformkit-shop' );
+		}
+	}
+
+	/**
+	 * ACSD - Pagina aleasă sau orice pagină care are shortcode-ul formularului.
+	 *
+	 * @return bool
+	 */
+	protected static function is_form_page() {
+		$page_id = ConformKit_Shop_Settings::page_id();
+		if ( $page_id && is_page( $page_id ) ) {
+			return true;
+		}
+		$post = is_singular() ? get_post() : null;
+		return $post && has_shortcode( $post->post_content, self::SHORTCODE );
+	}
+
+	/**
+	 * ACSD - Linkul permanent, vizibil pe toată durata termenului (art. 11a alin. 1).
+	 *
+	 * @return void
+	 */
+	public static function footer_link() {
+		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_footer' ) || self::is_form_page() ) {
+			return;
+		}
+		$url = self::url();
+		if ( ! $url ) {
+			return;
+		}
+		echo '<p class="conformkit-withdrawal-link"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Withdraw from contract here', 'conformkit' ) . '</a></p>';
+	}
+
+	/**
+	 * ACSD - Butonul din Contul meu > Comenzi, cât timp termenul curge.
+	 *
+	 * @param array<mixed>    $actions Acțiunile.
+	 * @param WC_Order $order   Comanda.
+	 * @return array<mixed>
+	 */
+	public static function account_action( $actions, $order ) {
+		if ( ! self::is_eligible( $order ) || self::is_late( $order ) || self::previous( $order ) ) {
+			return $actions;
+		}
+		$actions['conformkit_withdraw'] = array(
+			'url'  => self::url( $order ),
+			'name' => __( 'Withdraw', 'conformkit' ),
+		);
+		return $actions;
+	}
+
+	/**
+	 * ACSD - Linkul în emailurile către client, după tabelul comenzii.
+	 *
+	 * @param WC_Order $order         Comanda.
+	 * @param bool     $sent_to_admin Către admin.
+	 * @param bool     $plain_text    Text simplu.
+	 * @param WC_Email $email         Emailul.
+	 *
+	 * @return void
+	 */
+	public static function email_link( $order, $sent_to_admin, $plain_text, $email = null ) {
+		if ( $sent_to_admin || ! $order instanceof WC_Order || ! self::is_eligible( $order ) ) {
+			return;
+		}
+		if ( $email && ! in_array( $email->id, array( 'customer_processing_order', 'customer_completed_order', 'customer_on_hold_order' ), true ) ) {
+			return;
+		}
+		$url = self::url( $order );
+		if ( ! $url ) {
+			return;
+		}
+		if ( $plain_text ) {
+			echo "\n" . esc_html__( 'Withdraw from contract here', 'conformkit' ) . ': ' . esc_url_raw( $url ) . "\n";
+			return;
+		}
+		echo '<p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Withdraw from contract here', 'conformkit' ) . '</a></p>';
+	}
+
+	/**
+	 * ACSD - Comenzi pentru care are sens retragerea.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @return bool
+	 */
+	public static function is_eligible( $order ) {
+		return $order instanceof WC_Order
+			&& in_array( $order->get_status(), array( 'processing', 'completed', 'on-hold' ), true );
+	}
+
+	/**
+	 * ACSD - Termenul se socotește de la finalizarea comenzii (aproximarea livrării).
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @return bool
+	 */
+	public static function is_late( $order ) {
+		$from = $order->get_date_completed();
+		if ( ! $from ) {
+			return false;
+		}
+		$days = (int) ConformKit_Shop_Settings::get( 'withdrawal_days' );
+		return time() > $from->getTimestamp() + $days * DAY_IN_SECONDS;
+	}
+
+	/**
+	 * ACSD - Procesăm POST-ul înainte de output.
+	 *
+	 * @return void
+	 */
+	public static function handle() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Formular public: pasul 2 cere tokenul aleator din pasul 1.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		$post   = 'post' === $method && ! empty( $_POST['conformkit_step'] );
+
+		if ( ! $post && ! self::is_form_page() ) {
+			return;
+		}
+
+		// ACSD - Pagina nu se pune în cache: are formular și răspunsuri personale.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Constanta standard a pluginurilor de cache.
+		}
+		nocache_headers();
+
+		if ( ! $post ) {
+			return;
+		}
+
+		$step = sanitize_key( wp_unslash( $_POST['conformkit_step'] ) );
+		if ( '1' === $step ) {
+			self::step_one();
+		} elseif ( '2' === $step ) {
+			self::step_two();
+		}
+		// phpcs:enable
+	}
+
+	/**
+	 * ACSD - Pasul 1: verificăm comanda și arătăm declarația spre confirmare.
+	 *
+	 * @return void
+	 */
+	protected static function step_one() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$input = array(
+			'name'    => isset( $_POST['conformkit_name'] ) ? sanitize_text_field( wp_unslash( $_POST['conformkit_name'] ) ) : '',
+			'email'   => isset( $_POST['conformkit_email'] ) ? sanitize_email( wp_unslash( $_POST['conformkit_email'] ) ) : '',
+			'number'  => isset( $_POST['conformkit_order'] ) ? sanitize_text_field( wp_unslash( $_POST['conformkit_order'] ) ) : '',
+			'items'   => isset( $_POST['conformkit_items'] ) ? sanitize_textarea_field( wp_unslash( $_POST['conformkit_items'] ) ) : '',
+			'address' => isset( $_POST['conformkit_address'] ) ? sanitize_text_field( wp_unslash( $_POST['conformkit_address'] ) ) : '',
+			'key'     => isset( $_POST['conformkit_key'] ) ? sanitize_text_field( wp_unslash( $_POST['conformkit_key'] ) ) : '',
+		);
+		$trap  = ! empty( $_POST['conformkit_website'] );
+		// phpcs:enable
+
+		self::$state = array(
+			'step'  => 1,
+			'input' => $input,
+		);
+
+		if ( $trap ) {
+			self::$state['error'] = __( 'The request could not be sent.', 'conformkit' );
+			return;
+		}
+
+		// ACSD - Cererile goale nu consumă din limită: verificăm câmpurile înainte.
+		if ( '' === $input['name'] || ! is_email( $input['email'] ) || '' === $input['number'] ) {
+			self::$state['error'] = __( 'Please fill in your name, the order number and a valid email address.', 'conformkit' );
+			return;
+		}
+
+		// ACSD - Limita pe IP e generală; cea pe comandă crește doar la potriviri greșite,
+		// cheiată pe comandă + email, ca nimeni să nu blocheze formularul pentru alt client.
+		$order_key = strtolower( $input['number'] ) . '|' . strtolower( $input['email'] );
+		if ( ! self::rate_ok( 'ip', self::client_ip(), 10 ) || self::rate_blocked( 'order', $order_key, 5 ) ) {
+			self::$state['error'] = __( 'Too many attempts. Please try again in 15 minutes.', 'conformkit' );
+			return;
+		}
+
+		$order = self::find_order( $input['number'], $input['email'], $input['key'] );
+		if ( ! $order ) {
+			self::rate_hit( 'order', $order_key );
+			self::$state['error'] = __( 'No order matches this order number and email address.', 'conformkit' );
+			return;
+		}
+
+		// ACSD - O singură retragere completă pe comandă; una parțială cel mult o dată la 24 de ore.
+		$prev_row = self::previous( $order );
+		if ( $prev_row && 'partial' !== $prev_row['note'] ) {
+			self::$state['error'] = sprintf(
+				/* translators: %s: date and time */
+				__( 'A withdrawal for this order was already received on %s. For anything else, please contact us by email.', 'conformkit' ),
+				self::format_time( $prev_row['submitted_at'] )
+			);
+			return;
+		}
+		if ( $prev_row && strtotime( $prev_row['submitted_at'] . ' UTC' ) > time() - DAY_IN_SECONDS ) {
+			self::$state['error'] = sprintf(
+				/* translators: %s: date and time */
+				__( 'A partial withdrawal for this order was received on %s. You can send another one after 24 hours, or contact us by email.', 'conformkit' ),
+				self::format_time( $prev_row['submitted_at'] )
+			);
+			return;
+		}
+
+		$token = wp_generate_password( 40, false, false );
+		set_transient(
+			'conformkit_w_' . $token,
+			array(
+				'order_id' => $order->get_id(),
+				'name'     => $input['name'],
+				'items'    => $input['items'],
+				'address'  => $input['address'],
+			),
+			self::TOKEN_TTL
+		);
+
+		self::$state = array(
+			'step'  => 2,
+			'token' => $token,
+			'order' => $order,
+			'input' => $input,
+		);
+	}
+
+	/**
+	 * ACSD - Pasul 2: „Confirmați retragerea aici” — salvăm, apoi trimitem emailurile.
+	 *
+	 * @return void
+	 */
+	protected static function step_two() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$token = isset( $_POST['conformkit_token'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['conformkit_token'] ) ) ) : '';
+		$data  = $token ? get_transient( 'conformkit_w_' . $token ) : false;
+
+		// ACSD - Tokenul se consumă o singură dată: doar cererea care reușește ștergerea salvează.
+		if ( ! $data || ! delete_transient( 'conformkit_w_' . $token ) ) {
+			self::$state = array(
+				'step'  => 1,
+				'error' => __( 'This page expired. Please fill in the form again.', 'conformkit' ),
+			);
+			return;
+		}
+
+		$order = wc_get_order( $data['order_id'] );
+		if ( ! $order ) {
+			self::$state = array(
+				'step'  => 1,
+				'error' => __( 'No order matches this order number and email address.', 'conformkit' ),
+			);
+			return;
+		}
+
+		$id = self::save( $order, $data );
+		if ( ! $id ) {
+			self::$state = array(
+				'step'  => 1,
+				'error' => __( 'The request could not be saved. Please try again or contact us by email.', 'conformkit' ),
+			);
+			return;
+		}
+
+		$row = self::get( $id );
+		self::notify( $order, $row );
+
+		self::$state = array(
+			'step' => 3,
+			'row'  => $row,
+		);
+	}
+
+	/**
+	 * ACSD - Salvarea declarației. Asta e dovada, deci vine prima.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @param array<mixed>    $data  Datele din pasul 1.
+	 * @return int ID-ul sau 0.
+	 */
+	protected static function save( $order, $data ) {
+		global $wpdb;
+
+		$ok = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			ConformKit_Install::table( 'withdrawals' ),
+			array(
+				'order_id'      => $order->get_id(),
+				'order_number'  => $order->get_order_number(),
+				'user_id'       => get_current_user_id(),
+				'customer_name' => $data['name'],
+				'email'         => $order->get_billing_email(),
+				'address'       => $data['address'],
+				'items'         => '' !== $data['items'] ? $data['items'] : self::items_text( $order ),
+				'note'          => '' !== $data['items'] ? 'partial' : '',
+				'late'          => self::is_late( $order ) ? 1 : 0,
+				'submitted_at'  => gmdate( 'Y-m-d H:i:s' ),
+			),
+			array( '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
+		);
+
+		if ( ! $ok ) {
+			return 0;
+		}
+
+		$id = (int) $wpdb->insert_id;
+		$order->update_meta_data( '_conformkit_withdrawal_id', (string) $id );
+		$order->add_order_note(
+			sprintf(
+				/* translators: %s: date and time */
+				__( 'ConformKit: the customer submitted a withdrawal statement on %s.', 'conformkit' ),
+				self::format_time( gmdate( 'Y-m-d H:i:s' ) )
+			)
+		);
+		$order->save();
+
+		return $id;
+	}
+
+	/**
+	 * ACSD - Un rând din tabel.
+	 *
+	 * @param int $id ID-ul.
+	 * @return array<mixed>|null
+	 */
+	public static function get( $id ) {
+		global $wpdb;
+		$table = ConformKit_Install::table( 'withdrawals' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+	}
+
+	/**
+	 * ACSD - Adresa de facturare pe un rând.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @return string
+	 */
+	public static function order_address( $order ) {
+		$parts = array(
+			$order->get_billing_address_1(),
+			$order->get_billing_address_2(),
+			trim( $order->get_billing_postcode() . ' ' . $order->get_billing_city() ),
+			$order->get_billing_country(),
+		);
+		return implode( ', ', array_filter( array_map( 'trim', $parts ) ) );
+	}
+
+	/**
+	 * ACSD - Produsele comenzii, câte unul pe rând.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @return string
+	 */
+	public static function items_text( $order ) {
+		$lines = array();
+		foreach ( $order->get_items() as $item ) {
+			$lines[] = $item->get_name() . ' × ' . $item->get_quantity();
+		}
+		return implode( "\n", $lines );
+	}
+
+	/**
+	 * ACSD - Ora în fusul site-ului.
+	 *
+	 * @param string $gmt Data în UTC.
+	 * @return string
+	 */
+	public static function format_time( $gmt ) {
+		$ts = strtotime( $gmt . ' UTC' );
+		return wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) . ' T', $ts );
+	}
+
+	/**
+	 * ACSD - Comanda după număr; emailul de facturare, contul sau cheia comenzii trebuie să se potrivească.
+	 *
+	 * @param string $number Numărul comenzii.
+	 * @param string $email  Emailul.
+	 * @param string $key    Cheia comenzii, din link.
+	 * @return WC_Order|null
+	 */
+	public static function find_order( $number, $email, $key ) {
+		$number   = ltrim( trim( $number ), '#' );
+		$order_id = (int) apply_filters( 'conformkit_find_order_id', 0, $number );
+		$order    = null;
+
+		if ( $order_id ) {
+			$order = wc_get_order( $order_id );
+		} elseif ( ctype_digit( $number ) ) {
+			$order = wc_get_order( (int) $number );
+			if ( $order && (string) $order->get_order_number() !== $number ) {
+				$order = null;
+			}
+		}
+
+		if ( ! self::is_eligible( $order ) ) {
+			return null;
+		}
+
+		$match = 0 === strcasecmp( (string) $order->get_billing_email(), $email )
+			|| ( is_user_logged_in() && (int) $order->get_customer_id() === get_current_user_id() )
+			|| ( '' !== $key && hash_equals( $order->get_order_key(), $key ) );
+
+		return $match ? $order : null;
+	}
+
+	/**
+	 * ACSD - IP-ul vizitatorului: REMOTE_ADDR. Headerele de proxy se pot falsifica, deci
+	 * un site în spatele unui proxy de încredere îl schimbă prin filtrul conformkit_client_ip.
+	 *
+	 * @return string
+	 */
+	public static function client_ip() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		return (string) apply_filters( 'conformkit_client_ip', $ip );
+	}
+
+	/**
+	 * ACSD - Ultima retragere pentru comandă (și cele din ConformKit Pro 0.2).
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @return array<mixed>|null
+	 */
+	public static function previous( $order ) {
+		$id = (int) $order->get_meta( '_conformkit_withdrawal_id' );
+		if ( ! $id ) {
+			$id = (int) $order->get_meta( '_ckp_withdrawal_id' );
+		}
+		return $id ? self::get( $id ) : null;
+	}
+
+	/**
+	 * ACSD - Limită în 15 minute, pe IP și pe comandă, ca un vizitator să nu blocheze formularul pentru toți.
+	 *
+	 * @param string $scope ip | order.
+	 * @param string $value Valoarea.
+	 * @param int    $max   Câte încercări.
+	 * @return bool
+	 */
+	public static function rate_ok( $scope, $value, $max ) {
+		if ( self::rate_blocked( $scope, $value, $max ) ) {
+			return false;
+		}
+		self::rate_hit( $scope, $value );
+		return true;
+	}
+
+	/**
+	 * ACSD - Limita a fost atinsă?
+	 *
+	 * @param string $scope Domeniul.
+	 * @param string $value Valoarea.
+	 * @param int    $max   Câte încercări.
+	 * @return bool
+	 */
+	public static function rate_blocked( $scope, $value, $max ) {
+		return (int) get_transient( self::rate_key( $scope, $value ) ) >= $max;
+	}
+
+	/**
+	 * ACSD - O încercare în plus, pentru 15 minute.
+	 *
+	 * @param string $scope Domeniul.
+	 * @param string $value Valoarea.
+	 * @return void
+	 */
+	public static function rate_hit( $scope, $value ) {
+		$key = self::rate_key( $scope, $value );
+		set_transient( $key, (int) get_transient( $key ) + 1, 15 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * @param string $scope Domeniul.
+	 * @param string $value Valoarea.
+	 * @return string
+	 */
+	protected static function rate_key( $scope, $value ) {
+		return 'conformkit_rl_' . $scope . '_' . md5( $value . wp_salt() );
+	}
+
+	/**
+	 * ACSD - Confirmarea pe suport durabil către client + aviz către magazin.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @param array<mixed>    $row   Declarația salvată.
+	 *
+	 * @return void
+	 */
+	protected static function notify( $order, $row ) {
+		$mailer = WC()->mailer();
+		$body   = self::statement_html( $order, $row );
+
+		$heading = __( 'We received your withdrawal', 'conformkit' );
+		$intro   = '<p>' . esc_html(
+			sprintf(
+				/* translators: %s: date and time */
+				__( 'We received your withdrawal statement on %s. Its content is below.', 'conformkit' ),
+				self::format_time( $row['submitted_at'] )
+			)
+		) . '</p>';
+
+		$mailer->send(
+			$row['email'],
+			sprintf(
+				/* translators: %s: order number */
+				__( 'Withdrawal received – order %s', 'conformkit' ),
+				$row['order_number']
+			),
+			$mailer->wrap_message( $heading, $intro . $body )
+		);
+
+		$admin = ConformKit_Shop_Settings::get( 'withdrawal_notify' );
+		$admin = is_email( $admin ) ? $admin : get_option( 'admin_email' );
+		$mailer->send(
+			$admin,
+			sprintf(
+				/* translators: %s: order number */
+				__( 'New withdrawal – order %s', 'conformkit' ),
+				$row['order_number']
+			),
+			$mailer->wrap_message( __( 'New withdrawal', 'conformkit' ), $body . ( $row['late'] ? '<p><strong>' . esc_html__( 'Submitted after the withdrawal period.', 'conformkit' ) . '</strong></p>' : '' ) )
+		);
+	}
+
+	/**
+	 * ACSD - Declarația, după modelul din anexa I(B) la Directiva 2011/83/UE.
+	 *
+	 * @param WC_Order $order Comanda.
+	 * @param array<mixed>    $row   Datele (customer_name, email, items, submitted_at).
+	 * @return string
+	 */
+	public static function statement_html( $order, $row ) {
+		$html = '<table class="conformkit-statement" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">';
+		$date = get_option( 'date_format' );
+		$rows = array(
+			__( 'To', 'conformkit' )           => ConformKit_Model_Form::trader_line(),
+			__( 'Statement', 'conformkit' )    => __( 'I hereby give notice that I withdraw from my contract of sale of the following goods:', 'conformkit' ),
+			__( 'Goods', 'conformkit' )        => $row['items'],
+			__( 'Order number', 'conformkit' ) => $order->get_order_number(),
+			__( 'Ordered on', 'conformkit' )   => $order->get_date_created() ? wp_date( $date, $order->get_date_created()->getTimestamp() ) : '',
+		);
+		if ( $order->get_date_completed() ) {
+			$rows[ __( 'Received on', 'conformkit' ) ] = wp_date( $date, $order->get_date_completed()->getTimestamp() );
+		}
+		$rows[ __( 'Name of consumer', 'conformkit' ) ] = $row['customer_name'];
+		if ( ! empty( $row['address'] ) ) {
+			$rows[ __( 'Address of consumer', 'conformkit' ) ] = $row['address'];
+		}
+		$rows[ __( 'Email', 'conformkit' ) ] = $row['email'];
+		if ( ! empty( $row['submitted_at'] ) ) {
+			$rows[ __( 'Submitted on', 'conformkit' ) ] = self::format_time( $row['submitted_at'] );
+		}
+		foreach ( $rows as $label => $value ) {
+			$html .= '<tr><th scope="row" style="text-align:left;vertical-align:top;border:1px solid #e5e5e5;">' . esc_html( $label ) . '</th><td style="border:1px solid #e5e5e5;">' . nl2br( esc_html( $value ) ) . '</td></tr>';
+		}
+		return $html . '</table>';
+	}
+
+	/**
+	 * ACSD - Formularul, în funcție de pas.
+	 *
+	 * @return string
+	 */
+	public static function shortcode() {
+		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_enabled' ) ) {
+			return '';
+		}
+
+		wp_enqueue_style( 'conformkit-shop' );
+		$state = self::$state;
+		$step  = isset( $state['step'] ) ? $state['step'] : 1;
+
+		ob_start();
+		echo '<div class="conformkit-withdrawal">';
+
+		if ( 3 === $step ) {
+			$row = $state['row'];
+			echo '<div class="conformkit-success" role="status"><p><strong>' . esc_html__( 'Your withdrawal was received.', 'conformkit' ) . '</strong></p><p>';
+			echo esc_html(
+				sprintf(
+					/* translators: 1: date and time, 2: email address */
+					__( 'Received on %1$s. A confirmation was sent to %2$s.', 'conformkit' ),
+					self::format_time( $row['submitted_at'] ),
+					$row['email']
+				)
+			);
+			echo '</p></div>';
+		} elseif ( 2 === $step ) {
+			self::render_confirm( $state );
+		} else {
+			self::render_form( $state );
+		}
+
+		echo '</div>';
+		return ob_get_clean();
+	}
+
+	/**
+	 * ACSD - Pasul 1.
+	 *
+	 * @param array<mixed> $state Starea.
+	 *
+	 * @return mixed
+	 */
+	protected static function render_form( $state ) {
+		$input = isset( $state['input'] ) ? $state['input'] : array();
+
+		// ACSD - Din link (email sau Contul meu): comanda și cheia vin în URL.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$key = isset( $input['key'] ) ? $input['key'] : ( isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '' );
+		if ( empty( $input ) && isset( $_GET['order'] ) ) {
+			$order = wc_get_order( absint( $_GET['order'] ) );
+			if ( self::is_eligible( $order ) && '' !== $key && hash_equals( $order->get_order_key(), $key ) ) {
+				$input = array(
+					'number'  => $order->get_order_number(),
+					'email'   => $order->get_billing_email(),
+					'name'    => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+					'address' => self::order_address( $order ),
+				);
+			}
+		}
+		// phpcs:enable
+
+		if ( empty( $input ) && is_user_logged_in() ) {
+			$user  = wp_get_current_user();
+			$input = array(
+				'email' => $user->user_email,
+				'name'  => trim( $user->first_name . ' ' . $user->last_name ),
+			);
+		}
+
+		$val = function ( $k ) use ( $input ) {
+			return isset( $input[ $k ] ) ? $input[ $k ] : '';
+		};
+
+		if ( ! empty( $state['error'] ) ) {
+			echo '<div class="conformkit-error" role="alert"><p>' . esc_html( $state['error'] ) . '</p></div>';
+		}
+		?>
+		<form method="post" class="conformkit-form" novalidate>
+			<p><?php esc_html_e( 'Fill in the form to withdraw from your contract. On the next screen you will confirm the withdrawal.', 'conformkit' ); ?></p>
+			<p class="conformkit-field">
+				<label for="conformkit_name"><?php esc_html_e( 'Your name', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<input type="text" id="conformkit_name" name="conformkit_name" value="<?php echo esc_attr( $val( 'name' ) ); ?>" autocomplete="name" required>
+			</p>
+			<p class="conformkit-field">
+				<label for="conformkit_order"><?php esc_html_e( 'Order number', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<input type="text" id="conformkit_order" name="conformkit_order" value="<?php echo esc_attr( $val( 'number' ) ); ?>" inputmode="numeric" required>
+			</p>
+			<p class="conformkit-field">
+				<label for="conformkit_email"><?php esc_html_e( 'Email address used for the order', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<input type="email" id="conformkit_email" name="conformkit_email" value="<?php echo esc_attr( $val( 'email' ) ); ?>" autocomplete="email" required>
+				<span class="conformkit-help"><?php esc_html_e( 'The confirmation is sent to the email address of the order.', 'conformkit' ); ?></span>
+			</p>
+			<p class="conformkit-field">
+				<label for="conformkit_address"><?php esc_html_e( 'Your address', 'conformkit' ); ?></label>
+				<input type="text" id="conformkit_address" name="conformkit_address" value="<?php echo esc_attr( $val( 'address' ) ); ?>" autocomplete="street-address">
+			</p>
+			<p class="conformkit-field">
+				<label for="conformkit_items"><?php esc_html_e( 'Products, if you withdraw only for some of them', 'conformkit' ); ?></label>
+				<textarea id="conformkit_items" name="conformkit_items" rows="3"><?php echo esc_textarea( $val( 'items' ) ); ?></textarea>
+				<span class="conformkit-help"><?php esc_html_e( 'Leave empty to withdraw for the whole order.', 'conformkit' ); ?></span>
+			</p>
+			<p class="conformkit-hp" aria-hidden="true">
+				<label for="conformkit_website">Website</label>
+				<input type="text" id="conformkit_website" name="conformkit_website" value="" tabindex="-1" autocomplete="off">
+			</p>
+			<input type="hidden" name="conformkit_key" value="<?php echo esc_attr( $key ); ?>">
+			<input type="hidden" name="conformkit_step" value="1">
+			<p><button type="submit" class="button conformkit-button"><?php esc_html_e( 'Withdraw from contract here', 'conformkit' ); ?></button></p>
+		</form>
+		<?php
+	}
+
+	/**
+	 * ACSD - Pasul 2: rezumatul și butonul de confirmare.
+	 *
+	 * @param array<mixed> $state Starea.
+	 *
+	 * @return void
+	 */
+	protected static function render_confirm( $state ) {
+		$order = $state['order'];
+		$input = $state['input'];
+		$row   = array(
+			'customer_name' => $input['name'],
+			'email'         => $order->get_billing_email(),
+			'address'       => $input['address'],
+			'items'         => '' !== $input['items'] ? $input['items'] : self::items_text( $order ),
+		);
+		?>
+		<form method="post" class="conformkit-form conformkit-confirm">
+			<p><?php esc_html_e( 'Check your withdrawal statement. It is sent only after you confirm.', 'conformkit' ); ?></p>
+			<?php echo wp_kses_post( self::statement_html( $order, $row ) ); ?>
+			<input type="hidden" name="conformkit_token" value="<?php echo esc_attr( $state['token'] ); ?>">
+			<input type="hidden" name="conformkit_step" value="2">
+			<p><button type="submit" class="button conformkit-button"><?php esc_html_e( 'Confirm withdrawal here', 'conformkit' ); ?></button></p>
+		</form>
+		<?php
+	}
+}

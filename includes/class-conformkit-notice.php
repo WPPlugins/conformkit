@@ -35,6 +35,8 @@ class ConformKit_Notice {
 	 * linkul din footer sau reamintirea de la checkout. Un stil cerut la
 	 * mijlocul paginii sau din wp_footer (prioritate < 20) se tipărește în
 	 * footer, prin print_late_styles().
+	 *
+	 * @return void
 	 */
 	public static function enqueue_style() {
 		wp_enqueue_style( 'conformkit', CONFORMKIT_URL . 'assets/css/conformkit.css', array(), CONFORMKIT_VERSION );
@@ -43,7 +45,7 @@ class ConformKit_Notice {
 	/**
 	 * ACSD - Randează anunțul: imaginea oficială plus link către regulament.
 	 *
-	 * @param array $args Opțiuni de afișare.
+	 * @param array<mixed> $args Opțiuni de afișare.
 	 * @return string HTML escapat.
 	 */
 	public static function render( $args = array() ) {
@@ -70,10 +72,22 @@ class ConformKit_Notice {
 
 		self::enqueue_style();
 
-		$classes = trim( 'conformkit-notice ' . sanitize_html_class( $args['class'] ) );
+		// ACSD - Fiecare clasă curățată separat: class="a b" rămâne două clase.
+		$classes = array( 'conformkit-notice' );
+		foreach ( preg_split( '/\s+/', (string) $args['class'] ) as $class ) {
+			$class = sanitize_html_class( $class );
+			if ( '' !== $class ) {
+				$classes[] = $class;
+			}
+		}
 
-		$html  = '<div class="' . esc_attr( $classes ) . '">';
+		$size = ConformKit_Assets::size( 'notice', $language );
+
+		$html  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '">';
 		$html .= '<img src="' . esc_url( $image ) . '"';
+		if ( $size[0] ) {
+			$html .= ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"';
+		}
 		$html .= ' alt="' . esc_attr__( 'Harmonised notice on the legal guarantee of conformity', 'conformkit' ) . '"';
 		$html .= ' loading="lazy" decoding="async" class="conformkit-notice__image" />';
 
@@ -89,7 +103,7 @@ class ConformKit_Notice {
 	/**
 	 * ACSD - Shortcode [conformkit_notice].
 	 *
-	 * @param array $atts Atributele shortcode-ului.
+	 * @param array<mixed> $atts Atributele shortcode-ului.
 	 * @return string
 	 */
 	public static function shortcode( $atts ) {
@@ -107,6 +121,8 @@ class ConformKit_Notice {
 
 	/**
 	 * ACSD - Linkul din footer către pagina anunțului.
+	 *
+	 * @return mixed
 	 */
 	public static function icon() {
 		// ACSD - Icoană proprie, de navigare. Nu imită niciun semn oficial UE.
@@ -121,11 +137,12 @@ class ConformKit_Notice {
 	 * ACSD - Cum se afișează o plasare: off, text, icon_text sau icon.
 	 * Valorile vechi (1/0) se citesc ca text/off, ca update-ul să nu schimbe nimic.
 	 *
-	 * @param string $option Numele opțiunii.
+	 * @param string $option   Numele opțiunii.
+	 * @param string $fallback Implicit.
 	 * @return string
 	 */
-	public static function display_mode( $option ) {
-		$value = get_option( $option, 'text' );
+	public static function display_mode( $option, $fallback = 'text' ) {
+		$value = get_option( $option, $fallback );
 
 		if ( true === $value || 1 === $value || '1' === $value ) {
 			return 'text';
@@ -163,11 +180,14 @@ class ConformKit_Notice {
 	 * ACSD - Scrie o plasare (footer sau checkout) în modul ales.
 	 *
 	 * @param string $mode  off | text | icon_text | icon.
-	 * @param string $class Clasa CSS a paragrafului.
+	 * @param string $css_class Clasa CSS a paragrafului.
 	 * @param string $label Textul linkului, deja tradus.
 	 * @param bool   $blank Deschide în filă nouă.
+	 *
+	 * @return void
+	 * @param string $action Valoarea.
 	 */
-	private static function placement( $mode, $class, $label, $blank = false, $action = 'link' ) {
+	private static function placement( $mode, $css_class, $label, $blank = false, $action = 'link' ) {
 		if ( 'off' === $mode ) {
 			return;
 		}
@@ -181,25 +201,25 @@ class ConformKit_Notice {
 
 		// ACSD - Popup doar dacă avem chiar imaginea de arătat.
 		$popup = 'popup' === $action && ConformKit_Assets::url( 'notice', '', 'jpg' );
+		// ACSD - Fără JavaScript linkul se deschide în filă nouă, deci clientul nu pierde checkout-ul.
 		if ( $popup ) {
 			self::$wants_dialog = true;
-			$blank = false;
 		}
 
 		$inner = '';
 		if ( 'icon' === $mode || 'icon_text' === $mode ) {
-			$inner .= self::icon();
-			$class .= ' conformkit-has-icon';
+			$inner     .= self::icon();
+			$css_class .= ' conformkit-has-icon';
 		}
 		if ( 'icon' !== $mode ) {
 			$inner .= '<span>' . esc_html( $label ) . '</span>';
 		} else {
-			$class .= ' conformkit-icon-only';
+			$css_class .= ' conformkit-icon-only';
 		}
 
 		printf(
 			'<p class="%1$s"><a href="%2$s"%3$s%4$s%5$s>%6$s</a></p>',
-			esc_attr( $class ),
+			esc_attr( $css_class ),
 			esc_url( $url ),
 			$blank ? ' target="_blank" rel="noopener"' : '',
 			'icon' === $mode ? ' aria-label="' . esc_attr( $label ) . '"' : '',
@@ -210,6 +230,8 @@ class ConformKit_Notice {
 
 	/**
 	 * ACSD - Linkul din footer către anunț.
+	 *
+	 * @return void
 	 */
 	public static function footer_link() {
 		self::placement(
@@ -223,6 +245,8 @@ class ConformKit_Notice {
 
 	/**
 	 * ACSD - Reamintirea de lângă checkout, cerută ca element vizibil.
+	 *
+	 * @return void
 	 */
 	public static function checkout_notice() {
 		// ACSD - Gardă: o singură dată per pagină, oricâte hook-uri ar chema-o.
@@ -248,15 +272,30 @@ class ConformKit_Notice {
 	}
 
 	/**
+	 * ACSD - Pe pagina produsului WooCommerce, sub butonul de coș.
+	 *
+	 * @return void
+	 */
+	public static function product_notice() {
+		self::placement(
+			self::display_mode( 'conformkit_product', 'off' ),
+			'conformkit-product',
+			__( 'Legal guarantee of conformity', 'conformkit' ),
+			false,
+			self::action( 'conformkit_product_action', 'popup' )
+		);
+	}
+
+	/**
 	 * ACSD - Ce face clicul: duce la pagină sau deschide popup-ul.
 	 *
 	 * @param string $option  Numele opțiunii.
-	 * @param string $default Valoarea implicită.
+	 * @param string $fallback Valoarea implicită.
 	 * @return string
 	 */
-	public static function action( $option, $default = 'link' ) {
-		$value = (string) get_option( $option, $default );
-		return in_array( $value, self::ACTIONS, true ) ? $value : $default;
+	public static function action( $option, $fallback = 'link' ) {
+		$value = (string) get_option( $option, $fallback );
+		return in_array( $value, self::ACTIONS, true ) ? $value : $fallback;
 	}
 
 	/**
@@ -265,10 +304,21 @@ class ConformKit_Notice {
 	 * Imaginea are doar data-atribut: se cere la prima deschidere, nu la
 	 * încărcarea paginii. Fără JavaScript, linkul de deasupra navighează
 	 * normal, deci anunțul rămâne accesibil oricum.
+	 *
+	 * @return void
 	 */
 	public static function dialog() {
-		if ( ! self::$wants_dialog ) {
+		// ACSD - Pe checkout dialogul se scrie oricum: reamintirea poate veni abia prin AJAX.
+		$checkout_popup = function_exists( 'is_checkout' ) && is_checkout()
+			&& 'off' !== self::display_mode( 'conformkit_checkout' )
+			&& 'popup' === self::action( 'conformkit_checkout_action', 'popup' );
+
+		if ( ! self::$wants_dialog && ! $checkout_popup ) {
 			return;
+		}
+
+		if ( $checkout_popup ) {
+			self::enqueue_style();
 		}
 
 		$image = ConformKit_Assets::url( 'notice', '', 'jpg' );
@@ -311,9 +361,16 @@ class ConformKit_Notice {
 	 * @return int ID-ul paginii.
 	 */
 	public static function ensure_page() {
-		$page_id = (int) get_option( 'conformkit_page_id', 0 );
+		// ACSD - Nu pe AJAX (inclusiv vizitatori) și nu când linkul duce la o pagină proprie.
+		if ( wp_doing_ajax() || 'custom' === get_option( 'conformkit_link_target', 'page' ) ) {
+			return (int) get_option( 'conformkit_page_id', 0 );
+		}
 
-		if ( $page_id && 'trash' !== get_post_status( $page_id ) ) {
+		$page_id = (int) get_option( 'conformkit_page_id', 0 );
+		$status  = $page_id ? get_post_status( $page_id ) : false;
+
+		// ACSD - Pagina există (publicată, ciornă sau privată): n-o dublăm. Ștearsă sau la gunoi: o refacem.
+		if ( $status && 'trash' !== $status ) {
 			return $page_id;
 		}
 
@@ -327,7 +384,7 @@ class ConformKit_Notice {
 			)
 		);
 
-		if ( ! is_wp_error( $page_id ) ) {
+		if ( $page_id && ! is_wp_error( $page_id ) ) {
 			update_option( 'conformkit_page_id', (int) $page_id );
 			return (int) $page_id;
 		}

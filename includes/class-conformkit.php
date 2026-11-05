@@ -17,6 +17,9 @@ class ConformKit {
 		add_action( 'admin_enqueue_scripts', array( 'ConformKit_Settings', 'enqueue' ) );
 		add_action( 'admin_notices', array( 'ConformKit_Settings', 'admin_notice' ) );
 
+		// ACSD - Pagina ștearsă se reface și fără reactivare (inclusiv pe multisite).
+		add_action( 'admin_init', array( 'ConformKit_Notice', 'ensure_page' ) );
+
 		add_action( 'wp_footer', array( 'ConformKit_Notice', 'footer_link' ) );
 
 		// ACSD - Dialogul se scrie după plasări, dar înainte de priority 20,
@@ -26,6 +29,11 @@ class ConformKit {
 		// ACSD - Checkout clasic: un singur hook, ca să nu apară de două ori.
 		add_action( 'woocommerce_review_order_before_submit', array( 'ConformKit_Notice', 'checkout_notice' ) );
 
+		// ACSD - Pe pagina produsului, doar dacă plasarea e pornită.
+		if ( 'off' !== ConformKit_Notice::display_mode( 'conformkit_product', 'off' ) ) {
+			add_action( 'woocommerce_single_product_summary', array( 'ConformKit_Notice', 'product_notice' ), 36 );
+		}
+
 		// ACSD - Checkout pe blocuri: nu folosește hook-urile clasice, deci adăugăm după bloc.
 		add_filter( 'render_block', array( $this, 'checkout_block' ), 10, 2 );
 	}
@@ -34,7 +42,7 @@ class ConformKit {
 	 * ACSD - Adaugă reamintirea după blocul de checkout WooCommerce.
 	 *
 	 * @param string $content HTML-ul blocului.
-	 * @param array  $block   Blocul.
+	 * @param array<mixed>  $block   Blocul.
 	 * @return string
 	 */
 	public function checkout_block( $content, $block ) {
@@ -47,23 +55,28 @@ class ConformKit {
 		return $content . ob_get_clean();
 	}
 
+	/**
+	 * @return void
+	 */
 	public function register_shortcodes() {
 		add_shortcode( 'conformkit_notice', array( 'ConformKit_Notice', 'shortcode' ) );
 	}
 
 	/**
 	 * ACSD - La activare creăm pagina anunțului.
+	 *
+	 * @return void
 	 */
 	public static function activate() {
 		require_once CONFORMKIT_PATH . 'includes/class-conformkit-notice.php';
 		ConformKit_Notice::ensure_page();
-		flush_rewrite_rules();
 	}
 
 	/**
 	 * ACSD - La dezactivare nu ștergem nimic. Pagina rămâne a clientului.
+	 *
+	 * @return void
 	 */
 	public static function deactivate() {
-		flush_rewrite_rules();
 	}
 }

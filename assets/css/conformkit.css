@@ -14,7 +14,8 @@
 	font-size: .9em;
 }
 .conformkit-footer-link,
-.conformkit-checkout {
+.conformkit-checkout,
+.conformkit-product {
 	margin: .75rem 0;
 	font-size: .9em;
 }

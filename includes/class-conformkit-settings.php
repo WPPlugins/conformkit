@@ -19,6 +19,8 @@ class ConformKit_Settings {
 	 * ACSD - Scriptul ecranului de setari, doar pe ecranul nostru.
 	 *
 	 * @param string $hook Ecranul curent.
+	 *
+	 * @return void
 	 */
 	public static function enqueue( $hook ) {
 		if ( 'toplevel_page_conformkit' !== $hook ) {
@@ -34,6 +36,9 @@ class ConformKit_Settings {
 		);
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function menu() {
 		add_menu_page(
 			__( 'ConformKit', 'conformkit' ),
@@ -48,6 +53,8 @@ class ConformKit_Settings {
 
 	/**
 	 * ACSD - Opțiunile, toate curățate la salvare.
+	 *
+	 * @return void
 	 */
 	public static function register() {
 		register_setting(
@@ -60,19 +67,23 @@ class ConformKit_Settings {
 			)
 		);
 
-		foreach ( array( 'conformkit_footer_link', 'conformkit_checkout' ) as $key ) {
+		foreach ( array( 'conformkit_footer_link', 'conformkit_checkout', 'conformkit_product' ) as $key ) {
 			register_setting(
 				self::GROUP,
 				$key,
 				array(
 					'type'              => 'string',
-					'default'           => 'text',
+					'default'           => 'conformkit_product' === $key ? 'off' : 'text',
 					'sanitize_callback' => array( __CLASS__, 'sanitize_mode' ),
 				)
 			);
 		}
 
-		foreach ( array( 'conformkit_footer_action' => 'link', 'conformkit_checkout_action' => 'popup' ) as $key => $default ) {
+		foreach ( array(
+			'conformkit_footer_action'   => 'link',
+			'conformkit_checkout_action' => 'popup',
+			'conformkit_product_action'  => 'popup',
+		) as $key => $default ) {
 			register_setting(
 				self::GROUP,
 				$key,
@@ -168,7 +179,7 @@ class ConformKit_Settings {
 	/**
 	 * ACSD - Fraza pentru fallback-ul pe engleză, cu limbile care lipsesc.
 	 *
-	 * @param array $missing Coduri de limbă.
+	 * @param array<mixed> $missing Coduri de limbă.
 	 * @return string Text neescapat.
 	 */
 	public static function fallback_message( $missing ) {
@@ -183,6 +194,8 @@ class ConformKit_Settings {
 	 * ACSD - Avertisment pe toate ecranele din admin, cât timp anunțul lipsește
 	 * sau cade pe engleză. Nu se poate închide: dispare când se rezolvă cauza.
 	 * Pe ecranul ConformKit nu se repetă, acolo e deja în pagină.
+	 *
+	 * @return void
 	 */
 	public static function admin_notice() {
 		if ( ! current_user_can( self::CAP ) ) {
@@ -201,6 +214,18 @@ class ConformKit_Settings {
 				esc_html__( 'ConformKit: the official Commission files are not installed yet. Open ConformKit in the admin menu.', 'conformkit' )
 			);
 			return;
+		}
+
+		// ACSD - Pagina anunțului există, dar nu e publicată: linkurile dispar, deci spunem asta.
+		$page_id = (int) get_option( 'conformkit_page_id', 0 );
+		$status  = $page_id ? get_post_status( $page_id ) : false;
+		if ( $status && 'publish' !== $status && 'trash' !== $status && 'custom' !== get_option( 'conformkit_link_target', 'page' ) ) {
+			printf(
+				'<div class="notice notice-error"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html__( 'ConformKit: the notice page is not published, so the footer and checkout links are hidden.', 'conformkit' ),
+				esc_url( get_edit_post_link( $page_id ) ),
+				esc_html__( 'Edit the page', 'conformkit' )
+			);
 		}
 
 		$missing = ConformKit_Assets::missing_languages();
@@ -222,9 +247,12 @@ class ConformKit_Settings {
 	 * ACSD - Selectorul de mod pentru o plasare.
 	 *
 	 * @param string $option Numele opțiunii.
+	 *
+	 * @return void
+	 * @param string $fallback Valoarea.
 	 */
-	private static function action_select( $option, $default ) {
-		$current = ConformKit_Notice::action( $option, $default );
+	private static function action_select( $option, $fallback ) {
+		$current = ConformKit_Notice::action( $option, $fallback );
 		$labels  = array(
 			'link'  => __( 'Go to the page', 'conformkit' ),
 			'popup' => __( 'Open the notice in a popup', 'conformkit' ),
@@ -243,10 +271,13 @@ class ConformKit_Settings {
 	/**
 	 * ACSD - Selectorul de mod pentru o plasare.
 	 *
-	 * @param string $option Numele opțiunii.
+	 * @param string $option   Numele opțiunii.
+	 * @param string $fallback Implicit.
+	 *
+	 * @return void
 	 */
-	private static function mode_select( $option ) {
-		$current = ConformKit_Notice::display_mode( $option );
+	private static function mode_select( $option, $fallback = 'text' ) {
+		$current = ConformKit_Notice::display_mode( $option, $fallback );
 		$labels  = array(
 			'off'       => __( 'Do not show', 'conformkit' ),
 			'text'      => __( 'Text only', 'conformkit' ),
@@ -266,6 +297,8 @@ class ConformKit_Settings {
 
 	/**
 	 * ACSD - Ecranul de setări.
+	 *
+	 * @return void
 	 */
 	public static function page() {
 		if ( ! current_user_can( self::CAP ) ) {
@@ -345,6 +378,14 @@ class ConformKit_Settings {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'On the WooCommerce product page', 'conformkit' ); ?></th>
+						<td>
+							<?php self::mode_select( 'conformkit_product', 'off' ); ?>
+							<?php self::action_select( 'conformkit_product_action', 'popup' ); ?>
+							<p class="description"><?php esc_html_e( 'Under the add to cart button, on every product.', 'conformkit' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Where the link points', 'conformkit' ); ?></th>
 						<td>
 							<?php $target = get_option( 'conformkit_link_target', 'page' ); ?>
@@ -380,6 +421,15 @@ class ConformKit_Settings {
 			</form>
 
 
+
+			<?php if ( class_exists( 'WooCommerce' ) ) : ?>
+			<hr />
+			<h2><?php esc_html_e( 'For WooCommerce shops', 'conformkit' ); ?></h2>
+			<p>
+				<?php esc_html_e( 'The withdrawal button, the model withdrawal form, the lowest price of the last 30 days, the GARAN label, product safety information and the defect claim form are under ConformKit > Shop. Each one is off until you turn it on.', 'conformkit' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=conformkit-shop' ) ); ?>"><?php esc_html_e( 'Open the shop settings', 'conformkit' ); ?></a>
+			</p>
+			<?php endif; ?>
 
 			<hr />
 			<h2><?php esc_html_e( 'Legal', 'conformkit' ); ?></h2>

@@ -9,11 +9,11 @@
 	}
 
 	function sync() {
-		var custom = document.querySelector( '[data-conformkit-target][value="custom"]' );
+		var custom   = document.querySelector( '[data-conformkit-target][value="custom"]' );
 		field.hidden = ! ( custom && custom.checked );
 	}
 
-	for ( var i = 0; i < radios.length; i++ ) {
+	for ( var i = 0, n = radios.length; i < n; i++ ) {
 		radios[ i ].addEventListener( 'change', sync );
 	}
 

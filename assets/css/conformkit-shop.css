@@ -1,0 +1,41 @@
+/* ACSD - ConformKit: formularul de retragere, linkul din subsol, prețul anterior. */
+.conformkit-withdrawal { max-width: 640px; }
+.conformkit-form .conformkit-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 16px; }
+.conformkit-form input[type="text"],
+.conformkit-form input[type="email"],
+.conformkit-form textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+.conformkit-help { font-size: .875em; opacity: .8; }
+.conformkit-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.conformkit-statement { margin: 0 0 16px; }
+.conformkit-statement th { width: 35%; }
+.conformkit-error { border-left: 4px solid #b32d2e; padding: 8px 12px; margin: 0 0 16px; background: rgba(179, 45, 46, .06); }
+.conformkit-success { border-left: 4px solid #00a32a; padding: 8px 12px; margin: 0 0 16px; background: rgba(0, 163, 42, .06); }
+.conformkit-withdrawal-link { text-align: center; margin: 0; padding: 8px 16px; }
+.conformkit-prior { display: block; font-size: .8em; font-weight: 400; opacity: .85; }
+.conformkit-model { margin: 32px 0 0; padding: 24px; border: 1px solid rgba(0, 0, 0, .15); }
+.conformkit-model__lines { list-style: none; margin: 0 0 12px; padding: 0; }
+.conformkit-model__lines li { margin: 0 0 16px; }
+.conformkit-model__fill { display: block; border-bottom: 1px dotted currentColor; height: 1.6em; opacity: .6; }
+.conformkit-model__note { font-size: .875em; }
+.conformkit-model__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.conformkit-company dt { font-weight: 600; }
+.conformkit-company dd { margin: 0 0 8px; }
+.conformkit-company--inline { font-size: .875em; margin: 0; }
+.conformkit-footer-company { text-align: center; padding: 8px 16px; }
+@media print {
+	html.conformkit-printing body * { visibility: hidden; }
+	html.conformkit-printing .conformkit-model, html.conformkit-printing .conformkit-model * { visibility: visible; }
+	html.conformkit-printing .conformkit-model { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+	html.conformkit-printing .conformkit-model__actions { display: none; }
+}
+/* ACSD - Eticheta GARAN: întreagă sau imbricată (<details>), fără deformare. */
+.conformkit-garan { margin: 1rem 0; max-width: 360px; }
+.conformkit-garan img { display: block; width: 100%; height: auto; }
+.conformkit-garan--nested summary { cursor: pointer; list-style: none; max-width: 280px; }
+.conformkit-garan--nested summary::-webkit-details-marker { display: none; }
+.conformkit-garan--nested[open] summary { margin: 0 0 8px; }
+.conformkit-garan--nested summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.conformkit-gpsr dt { font-weight: 600; }
+.conformkit-gpsr dd { margin: 0 0 12px; }
+.conformkit-claim fieldset { border: 0; padding: 0; }
+.conformkit-claim fieldset label { display: block; }

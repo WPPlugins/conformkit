@@ -18,9 +18,30 @@ class ConformKit_Assets {
 	 * ACSD - Limbile oficiale UE pentru care Comisia publică anunțul.
 	 */
 	const LOCALES = array(
-		'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr',
-		'ga', 'hr', 'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt',
-		'ro', 'sk', 'sl', 'sv',
+		'bg',
+		'cs',
+		'da',
+		'de',
+		'el',
+		'en',
+		'es',
+		'et',
+		'fi',
+		'fr',
+		'ga',
+		'hr',
+		'hu',
+		'it',
+		'lt',
+		'lv',
+		'mt',
+		'nl',
+		'pl',
+		'pt',
+		'ro',
+		'sk',
+		'sl',
+		'sv',
 	);
 
 	const FALLBACK = 'en';
@@ -29,23 +50,60 @@ class ConformKit_Assets {
 	 * ACSD - Numele fiecărei limbi, în limba ei.
 	 */
 	const NAMES = array(
-		'bg' => 'Български', 'cs' => 'Čeština', 'da' => 'Dansk', 'de' => 'Deutsch',
-		'el' => 'Ελληνικά', 'en' => 'English', 'es' => 'Español', 'et' => 'Eesti',
-		'fi' => 'Suomi', 'fr' => 'Français', 'ga' => 'Gaeilge', 'hr' => 'Hrvatski',
-		'hu' => 'Magyar', 'it' => 'Italiano', 'lt' => 'Lietuvių', 'lv' => 'Latviešu',
-		'mt' => 'Malti', 'nl' => 'Nederlands', 'pl' => 'Polski', 'pt' => 'Português',
-		'ro' => 'Română', 'sk' => 'Slovenčina', 'sl' => 'Slovenščina', 'sv' => 'Svenska',
+		'bg' => 'Български',
+		'cs' => 'Čeština',
+		'da' => 'Dansk',
+		'de' => 'Deutsch',
+		'el' => 'Ελληνικά',
+		'en' => 'English',
+		'es' => 'Español',
+		'et' => 'Eesti',
+		'fi' => 'Suomi',
+		'fr' => 'Français',
+		'ga' => 'Gaeilge',
+		'hr' => 'Hrvatski',
+		'hu' => 'Magyar',
+		'it' => 'Italiano',
+		'lt' => 'Lietuvių',
+		'lv' => 'Latviešu',
+		'mt' => 'Malti',
+		'nl' => 'Nederlands',
+		'pl' => 'Polski',
+		'pt' => 'Português',
+		'ro' => 'Română',
+		'sk' => 'Slovenčina',
+		'sl' => 'Slovenščina',
+		'sv' => 'Svenska',
 	);
 
 	/**
 	 * ACSD - Codurile ELI (trei litere) folosite de EUR-Lex, pe limbă.
 	 */
 	const ELI = array(
-		'bg' => 'bul', 'cs' => 'ces', 'da' => 'dan', 'de' => 'deu', 'el' => 'ell',
-		'en' => 'eng', 'es' => 'spa', 'et' => 'est', 'fi' => 'fin', 'fr' => 'fra',
-		'ga' => 'gle', 'hr' => 'hrv', 'hu' => 'hun', 'it' => 'ita', 'lt' => 'lit',
-		'lv' => 'lav', 'mt' => 'mlt', 'nl' => 'nld', 'pl' => 'pol', 'pt' => 'por',
-		'ro' => 'ron', 'sk' => 'slk', 'sl' => 'slv', 'sv' => 'swe',
+		'bg' => 'bul',
+		'cs' => 'ces',
+		'da' => 'dan',
+		'de' => 'deu',
+		'el' => 'ell',
+		'en' => 'eng',
+		'es' => 'spa',
+		'et' => 'est',
+		'fi' => 'fin',
+		'fr' => 'fra',
+		'ga' => 'gle',
+		'hr' => 'hrv',
+		'hu' => 'hun',
+		'it' => 'ita',
+		'lt' => 'lit',
+		'lv' => 'lav',
+		'mt' => 'mlt',
+		'nl' => 'nld',
+		'pl' => 'pol',
+		'pt' => 'por',
+		'ro' => 'ron',
+		'sk' => 'slk',
+		'sl' => 'slv',
+		'sv' => 'swe',
 	);
 
 	/**
@@ -86,8 +144,12 @@ class ConformKit_Assets {
 		}
 
 		$code = strtolower( substr( $locale, 0, 2 ) );
+		$code = in_array( $code, self::LOCALES, true ) ? $code : self::FALLBACK;
 
-		return in_array( $code, self::LOCALES, true ) ? $code : self::FALLBACK;
+		// ACSD - Extensiile (de ex. limba după țara clientului) pot schimba limba; doar una oficială.
+		$filtered = sanitize_key( (string) apply_filters( 'conformkit_language', $code ) );
+
+		return in_array( $filtered, self::LOCALES, true ) ? $filtered : $code;
 	}
 
 	/**
@@ -103,6 +165,12 @@ class ConformKit_Assets {
 		$language = in_array( $language, self::LOCALES, true ) ? $language : self::FALLBACK;
 		$ext      = preg_replace( '/[^a-z0-9]/', '', strtolower( $ext ) );
 
+		// ACSD - O extensie (de ex. actualizarea fișierelor oficiale) poate servi o versiune mai nouă, tot oficială.
+		$custom = self::custom_file( $type, $language, $ext );
+		if ( $custom ) {
+			return $custom['path'];
+		}
+
 		$path = CONFORMKIT_PATH . "assets/notices/{$language}/{$type}.{$ext}";
 
 		if ( ! file_exists( $path ) ) {
@@ -110,6 +178,28 @@ class ConformKit_Assets {
 		}
 
 		return $path;
+	}
+
+	/**
+	 * ACSD - Fișierul dat de filtrul conformkit_notice_file, dacă există pe disc.
+	 *
+	 * @param string $type     'notice' sau 'notice-bw'.
+	 * @param string $language Cod de limbă.
+	 * @param string $ext      Extensia.
+	 * @return array<string,string>|null path, url.
+	 */
+	protected static function custom_file( $type, $language, $ext ) {
+		if ( ! has_filter( 'conformkit_notice_file' ) ) {
+			return null;
+		}
+		$file = apply_filters( 'conformkit_notice_file', null, $type, $language, $ext );
+		if ( ! is_array( $file ) || empty( $file['path'] ) || empty( $file['url'] ) || ! is_file( $file['path'] ) ) {
+			return null;
+		}
+		return array(
+			'path' => (string) $file['path'],
+			'url'  => (string) $file['url'],
+		);
 	}
 
 	/**
@@ -122,6 +212,8 @@ class ConformKit_Assets {
 	 */
 	public static function url( $type, $language = '', $ext = 'jpg' ) {
 		$language = $language ? $language : self::current_language();
+		// ACSD - O limbă necunoscută cade pe engleză și în URL, nu doar pe disc.
+		$language = in_array( $language, self::LOCALES, true ) ? $language : self::FALLBACK;
 
 		if ( ! self::path( $type, $language, $ext ) ) {
 			$language = self::FALLBACK;
@@ -133,7 +225,29 @@ class ConformKit_Assets {
 		$type = in_array( $type, array( 'notice', 'notice-bw' ), true ) ? $type : 'notice';
 		$ext  = preg_replace( '/[^a-z0-9]/', '', strtolower( $ext ) );
 
+		$custom = self::custom_file( $type, $language, $ext );
+		if ( $custom ) {
+			return $custom['url'];
+		}
+
 		return CONFORMKIT_URL . "assets/notices/{$language}/{$type}.{$ext}";
+	}
+
+	/**
+	 * ACSD - Lățimea și înălțimea fișierului, ca imaginea să nu miște pagina la încărcare.
+	 *
+	 * @param string $type     'notice' sau 'notice-bw'.
+	 * @param string $language Cod de limbă.
+	 * @return array<mixed> width, height; goale dacă fișierul lipsește.
+	 */
+	public static function size( $type, $language = '' ) {
+		$language = $language ? $language : self::current_language();
+		$path     = self::path( $type, $language, 'jpg' );
+		if ( ! $path ) {
+			$path = self::path( $type, self::FALLBACK, 'jpg' );
+		}
+		$size = $path ? wp_getimagesize( $path ) : false;
+		return $size ? array( (int) $size[0], (int) $size[1] ) : array( 0, 0 );
 	}
 
 	/**
@@ -148,7 +262,7 @@ class ConformKit_Assets {
 	/**
 	 * ACSD - Limbile pentru care fișierele chiar există pe disc.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function available_languages() {
 		$found = array();
@@ -196,7 +310,7 @@ class ConformKit_Assets {
 	 * limbile active din WPML sau Polylang, altfel limba site-ului. Limbile din
 	 * afara UE nu intră, pentru ele regulamentul nu cere nimic.
 	 *
-	 * @return array Coduri de două litere, dintre LOCALES.
+	 * @return array<mixed> Coduri de două litere, dintre LOCALES.
 	 */
 	public static function site_languages() {
 		$override = get_option( 'conformkit_language', '' );
@@ -236,7 +350,7 @@ class ConformKit_Assets {
 	/**
 	 * ACSD - Limbile site-ului pentru care anunțul cade pe engleză.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function missing_languages() {
 		return array_values( array_filter( self::site_languages(), array( __CLASS__, 'is_fallback' ) ) );
