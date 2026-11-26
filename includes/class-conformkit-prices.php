@@ -257,9 +257,27 @@ class ConformKit_Prices {
 		if ( ! get_option( 'conformkit_history_since' ) ) {
 			update_option( 'conformkit_history_since', time(), true );
 		}
-		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( self::HOOK_RUN, array( 0 ), 'conformkit' );
-		} else {
+		// ACSD - Action Scheduler e gata abia după init; mai devreme amânăm programarea.
+		if ( ! did_action( 'init' ) ) {
+			if ( ! has_action( 'init', array( __CLASS__, 'enqueue_backfill' ) ) ) {
+				add_action( 'init', array( __CLASS__, 'enqueue_backfill' ), 20 );
+			}
+			return;
+		}
+		self::enqueue_backfill();
+	}
+
+	/**
+	 * ACSD - Primul lot: prin Action Scheduler când e pregătit, altfel prin WP-Cron. O singură dată.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_backfill() {
+		if ( function_exists( 'as_enqueue_async_action' ) && function_exists( 'as_has_scheduled_action' ) && did_action( 'action_scheduler_init' ) ) {
+			if ( ! as_has_scheduled_action( self::HOOK_RUN, null, 'conformkit' ) ) {
+				as_enqueue_async_action( self::HOOK_RUN, array( 0 ), 'conformkit' );
+			}
+		} elseif ( ! wp_next_scheduled( self::HOOK_RUN, array( 0 ) ) ) {
 			wp_schedule_single_event( time(), self::HOOK_RUN, array( 0 ) );
 		}
 	}
@@ -292,7 +310,7 @@ class ConformKit_Prices {
 		}
 
 		if ( count( $ids ) === self::BATCH ) {
-			if ( function_exists( 'as_enqueue_async_action' ) ) {
+			if ( function_exists( 'as_enqueue_async_action' ) && did_action( 'action_scheduler_init' ) ) {
 				as_enqueue_async_action( self::HOOK_RUN, array( $offset + self::BATCH ), 'conformkit' );
 			} else {
 				wp_schedule_single_event( time() + 10, self::HOOK_RUN, array( $offset + self::BATCH ) );

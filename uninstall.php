@@ -40,6 +40,7 @@ foreach ( array(
 	'conformkit_gpsr_enabled',
 	'conformkit_claims_enabled',
 	'conformkit_claims_page',
+	'conformkit_options_version',
 ) as $conformkit_option ) {
 	delete_option( $conformkit_option );
 }
@@ -50,3 +51,5 @@ if ( 'done' === get_option( 'pcf_migrated' ) ) {
 		delete_option( $conformkit_option );
 	}
 }
+
+delete_transient( 'conformkit_pcf_available' );

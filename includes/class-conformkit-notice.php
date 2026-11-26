@@ -89,7 +89,15 @@ class ConformKit_Notice {
 			$html .= ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"';
 		}
 		$html .= ' alt="' . esc_attr__( 'Harmonised notice on the legal guarantee of conformity', 'conformkit' ) . '"';
-		$html .= ' loading="lazy" decoding="async" class="conformkit-notice__image" />';
+		// ACSD - Pe pagina anunțului imaginea e elementul principal (LCP): prima se încarcă imediat.
+		static $first = true;
+		$page_id      = (int) get_option( 'conformkit_page_id', 0 );
+		if ( $first && $page_id && ! is_admin() && is_page( $page_id ) ) {
+			$html .= ' loading="eager" fetchpriority="high" decoding="async" class="conformkit-notice__image" />';
+		} else {
+			$html .= ' loading="lazy" decoding="async" class="conformkit-notice__image" />';
+		}
+		$first = false;
 
 		$html .= '<p class="conformkit-notice__link"><a href="' . esc_url( $source ) . '" target="_blank" rel="noopener">';
 		$html .= esc_html__( 'Official text of the regulation', 'conformkit' );
@@ -360,17 +368,23 @@ class ConformKit_Notice {
 	 *
 	 * @return int ID-ul paginii.
 	 */
-	public static function ensure_page() {
-		// ACSD - Nu pe AJAX (inclusiv vizitatori) și nu când linkul duce la o pagină proprie.
+	public static function ensure_page( $force = false ) {
+		$page_id = (int) get_option( 'conformkit_page_id', 0 );
+
+		// ACSD - Nu pe AJAX, nu când linkul duce la o pagină proprie și doar pentru cine poate publica pagini
+		// (activarea trimite $force = true, ca să meargă și din WP-CLI).
 		if ( wp_doing_ajax() || 'custom' === get_option( 'conformkit_link_target', 'page' ) ) {
-			return (int) get_option( 'conformkit_page_id', 0 );
+			return $page_id;
+		}
+		if ( true !== $force && ! current_user_can( 'publish_pages' ) ) {
+			return $page_id;
 		}
 
-		$page_id = (int) get_option( 'conformkit_page_id', 0 );
-		$status  = $page_id ? get_post_status( $page_id ) : false;
+		$status = $page_id ? get_post_status( $page_id ) : false;
 
-		// ACSD - Pagina există (publicată, ciornă sau privată): n-o dublăm. Ștearsă sau la gunoi: o refacem.
-		if ( $status && 'trash' !== $status ) {
+		// ACSD - Pagina există (publicată, ciornă, privată sau la gunoi): n-o dublăm. Dacă e la gunoi,
+		// comerciantul a ales asta; avertismentul din admin îi spune. O refacem doar când a fost ștearsă definitiv.
+		if ( $status ) {
 			return $page_id;
 		}
 

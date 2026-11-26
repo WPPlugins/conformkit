@@ -127,7 +127,7 @@ class ConformKit_Claim {
 	 * @return void
 	 */
 	protected static function submit() {
-		$nonce = isset( $_POST['_conformkit_claim_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_conformkit_claim_nonce'] ) ) : '';
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verificat mai jos, în ConformKit_Withdrawal::form_nonce_ok() (clienți conectați).
 		$input = array(
 			'name'    => isset( $_POST['conformkit_name'] ) ? sanitize_text_field( wp_unslash( $_POST['conformkit_name'] ) ) : '',
 			'email'   => isset( $_POST['conformkit_email'] ) ? sanitize_email( wp_unslash( $_POST['conformkit_email'] ) ) : '',
@@ -139,10 +139,11 @@ class ConformKit_Claim {
 			'remedy'  => isset( $_POST['conformkit_remedy'] ) ? sanitize_key( wp_unslash( $_POST['conformkit_remedy'] ) ) : '',
 		);
 		$trap  = ! empty( $_POST['conformkit_website'] );
+		// phpcs:enable
 
 		self::$state = array( 'input' => $input );
 
-		if ( $trap || ! wp_verify_nonce( $nonce, self::NONCE ) ) {
+		if ( $trap || ! ConformKit_Withdrawal::form_nonce_ok( self::NONCE, '_conformkit_claim_nonce' ) ) {
 			self::$state['error'] = __( 'This page expired. Please fill in the form again.', 'conformkit' );
 			return;
 		}

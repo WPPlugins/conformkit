@@ -226,6 +226,14 @@ class ConformKit_Settings {
 				esc_url( get_edit_post_link( $page_id ) ),
 				esc_html__( 'Edit the page', 'conformkit' )
 			);
+		} elseif ( 'trash' === $status && 'custom' !== get_option( 'conformkit_link_target', 'page' ) && current_user_can( 'publish_pages' ) ) {
+			// ACSD - La gunoi: n-o refacem singuri (a fost alegerea comerciantului), dar spunem ce lipsește.
+			printf(
+				'<div class="notice notice-error"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html__( 'ConformKit: the notice page is in the trash, so the footer and checkout links are hidden. Restore it, or choose your own page in ConformKit.', 'conformkit' ),
+				esc_url( admin_url( 'edit.php?post_status=trash&post_type=page' ) ),
+				esc_html__( 'Open the trash', 'conformkit' )
+			);
 		}
 
 		$missing = ConformKit_Assets::missing_languages();

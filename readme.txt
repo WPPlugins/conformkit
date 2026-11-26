@@ -2,9 +2,9 @@
 Contributors: andreacreativesoft
 Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,14 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.5.1 =
+* Fix: ConformKit > Shop no longer shows an Install button for Product Compliance Fields while that plugin is not on wordpress.org (it gave "Plugin not found"); the button appears as soon as it is available.
+* Fix: the lowest-price history is now filled in after activation and updates (it was scheduled too early, before WooCommerce's Action Scheduler was ready); no more "loaded too early" notice.
+* Faster pages: the display settings are created at activation and load with the other settings, so no extra database queries on the front end.
+* The notice page is only recreated by users who can publish pages, and no longer when you moved it to the trash (an admin notice tells you instead).
+* On the notice page the notice image loads first (better Largest Contentful Paint).
+* Logged-in customers: the withdrawal and claim forms now check a security token; guests are protected by the honeypot and the rate limits as before.
 
 = 0.5.0 =
 * New: GARAN label for the commercial guarantee of durability, full or nested, filled in on the product.

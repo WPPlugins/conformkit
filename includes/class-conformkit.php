@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 class ConformKit {
 
 	public function __construct() {
+		self::maybe_defaults();
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
 
 		add_action( 'admin_menu', array( 'ConformKit_Settings', 'menu' ) );
@@ -69,7 +70,47 @@ class ConformKit {
 	 */
 	public static function activate() {
 		require_once CONFORMKIT_PATH . 'includes/class-conformkit-notice.php';
-		ConformKit_Notice::ensure_page();
+		self::add_defaults();
+		ConformKit_Notice::ensure_page( true );
+	}
+
+	/**
+	 * ACSD - Opțiunile de afișare există de la activare, cu autoload: zero interogări în plus pe front-end.
+	 * Marcajul conformkit_options_version (autoload) evită verificarea la fiecare cerere.
+	 *
+	 * @return void
+	 */
+	public static function add_defaults() {
+		$defaults = array(
+			'conformkit_language'        => '',
+			'conformkit_footer_link'     => 'text',
+			'conformkit_checkout'        => 'text',
+			'conformkit_product'         => 'off',
+			'conformkit_footer_action'   => 'link',
+			'conformkit_checkout_action' => 'popup',
+			'conformkit_product_action'  => 'popup',
+			'conformkit_link_target'     => 'page',
+			'conformkit_custom_url'      => '',
+		);
+		foreach ( $defaults as $key => $value ) {
+			if ( false === get_option( $key, false ) ) {
+				add_option( $key, $value, '', true );
+			} else {
+				wp_set_option_autoload( $key, true );
+			}
+		}
+		update_option( 'conformkit_options_version', CONFORMKIT_VERSION, true );
+	}
+
+	/**
+	 * ACSD - După o actualizare (fără reactivare), o singură dată.
+	 *
+	 * @return void
+	 */
+	public static function maybe_defaults() {
+		if ( get_option( 'conformkit_options_version' ) !== CONFORMKIT_VERSION ) {
+			self::add_defaults();
+		}
 	}
 
 	/**

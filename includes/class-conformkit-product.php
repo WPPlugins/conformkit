@@ -70,12 +70,47 @@ class ConformKit_Product {
 	public static function companion_action_url() {
 		$state = self::companion_state();
 		if ( 'missing' === $state && current_user_can( 'install_plugins' ) ) {
+			if ( ! self::companion_available() ) {
+				return '';
+			}
 			return wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . self::COMPANION ), 'install-plugin_' . self::COMPANION );
 		}
 		if ( 'installed' === $state && current_user_can( 'activate_plugins' ) ) {
 			return wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( self::COMPANION_FILE ) ), 'activate-plugin_' . self::COMPANION_FILE );
 		}
 		return '';
+	}
+
+	/**
+	 * ACSD - Pluginul companion se poate instala din wordpress.org? Întrebăm API-ul wordpress.org
+	 * (ca instalatorul WordPress), doar în ecranul de setări, cu rezultatul ținut 12 ore.
+	 *
+	 * @return bool
+	 */
+	public static function companion_available() {
+		$cached = get_transient( 'conformkit_pcf_available' );
+		if ( 'yes' === $cached || 'no' === $cached ) {
+			return 'yes' === $cached;
+		}
+		if ( ! function_exists( 'plugins_api' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		}
+		$info = plugins_api(
+			'plugin_information',
+			array(
+				'slug'   => self::COMPANION,
+				'fields' => array(
+					'sections'    => false,
+					'banners'     => false,
+					'icons'       => false,
+					'reviews'     => false,
+					'screenshots' => false,
+				),
+			)
+		);
+		$ok   = ! is_wp_error( $info ) && is_object( $info ) && ! empty( $info->download_link );
+		set_transient( 'conformkit_pcf_available', $ok ? 'yes' : 'no', $ok ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+		return $ok;
 	}
 
 	/**

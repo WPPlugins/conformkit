@@ -540,6 +540,9 @@ class ConformKit_Shop_Settings {
 							} elseif ( '' !== $ck_url ) {
 								$ck_label = 'installed' === $ck_state ? __( 'Activate Product Compliance Fields', 'conformkit' ) : __( 'Install Product Compliance Fields', 'conformkit' );
 								echo '<p><a class="button button-secondary" href="' . esc_url( $ck_url ) . '">' . esc_html( $ck_label ) . '</a></p>';
+							} elseif ( 'missing' === $ck_state && current_user_can( 'install_plugins' ) ) {
+								// ACSD - Încă nu e pe wordpress.org: fără buton care ar da „Plugin not found”.
+								echo '<p>' . esc_html__( 'Product Compliance Fields is not available on wordpress.org yet. This section will offer the install as soon as it is.', 'conformkit' ) . '</p>';
 							} else {
 								echo '<p>' . esc_html__( 'Ask an administrator to install the Product Compliance Fields plugin.', 'conformkit' ) . '</p>';
 							}

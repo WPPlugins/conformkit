@@ -29,7 +29,8 @@ class ConformKit_Shop {
 			require_once $dir . 'class-conformkit-' . $file . '.php';
 		}
 
-		ConformKit_Install::maybe_upgrade();
+		// ACSD - La init (după Action Scheduler și traducerile WooCommerce), nu la plugins_loaded.
+		add_action( 'init', array( 'ConformKit_Install', 'maybe_upgrade' ), 20 );
 
 		add_action(
 			'wp_enqueue_scripts',

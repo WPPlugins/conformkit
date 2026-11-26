@@ -11,6 +11,8 @@ defined( 'ABSPATH' ) || exit;
 
 class ConformKit_Withdrawal {
 
+	const NONCE = 'conformkit_withdrawal';
+
 	const SHORTCODE  = 'conformkit_withdrawal';
 	const TOKEN_TTL  = 1800;
 	const RATE_LIMIT = 10;
@@ -208,6 +210,24 @@ class ConformKit_Withdrawal {
 	}
 
 	/**
+	 * ACSD - Nonce pentru formularele publice. Un client conectat trebuie să-l aibă valid (CSRF pe
+	 * sesiunea lui). Un vizitator neconectat nu are sesiune de falsificat, iar un nonce din cache-ul
+	 * paginii ar bloca un drept legal: acolo contează capcana, limitele și (la retragere) tokenul din pasul 1.
+	 *
+	 * @param string $action Acțiunea.
+	 * @param string $field  Câmpul.
+	 * @return bool
+	 */
+	public static function form_nonce_ok( $action, $field ) {
+		if ( ! is_user_logged_in() ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Aici chiar verificăm nonce-ul.
+		$nonce = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
+		return (bool) wp_verify_nonce( $nonce, $action );
+	}
+
+	/**
 	 * ACSD - Pasul 1: verificăm comanda și arătăm declarația spre confirmare.
 	 *
 	 * @return void
@@ -232,6 +252,10 @@ class ConformKit_Withdrawal {
 
 		if ( $trap ) {
 			self::$state['error'] = __( 'The request could not be sent.', 'conformkit' );
+			return;
+		}
+		if ( ! self::form_nonce_ok( self::NONCE, '_conformkit_withdrawal_nonce' ) ) {
+			self::$state['error'] = __( 'This page expired. Please fill in the form again.', 'conformkit' );
 			return;
 		}
 
@@ -734,6 +758,7 @@ class ConformKit_Withdrawal {
 				<label for="conformkit_website">Website</label>
 				<input type="text" id="conformkit_website" name="conformkit_website" value="" tabindex="-1" autocomplete="off">
 			</p>
+			<?php wp_nonce_field( self::NONCE, '_conformkit_withdrawal_nonce' ); ?>
 			<input type="hidden" name="conformkit_key" value="<?php echo esc_attr( $key ); ?>">
 			<input type="hidden" name="conformkit_step" value="1">
 			<p><button type="submit" class="button conformkit-button"><?php esc_html_e( 'Withdraw from contract here', 'conformkit' ); ?></button></p>
