@@ -27,10 +27,12 @@ class ConformKit_Settings {
 			return;
 		}
 
+		// ACSD - Media Library picker for the ANPC SAL pictogram.
+		wp_enqueue_media();
 		wp_enqueue_script(
 			'conformkit-admin',
 			CONFORMKIT_URL . 'assets/js/conformkit-admin.js',
-			array(),
+			array( 'media-editor' ),
 			CONFORMKIT_VERSION,
 			true
 		);
@@ -114,6 +116,9 @@ class ConformKit_Settings {
 				'sanitize_callback' => array( __CLASS__, 'sanitize_custom_url' ),
 			)
 		);
+
+		ConformKit_Anpc::register( self::GROUP );
+		ConformKit_Mediator::register( self::GROUP );
 	}
 
 	/**
@@ -415,6 +420,8 @@ class ConformKit_Settings {
 							</p>
 						</td>
 					</tr>
+					<?php ConformKit_Anpc::row(); ?>
+					<?php ConformKit_Mediator::row(); ?>
 					<?php if ( $page_id ) : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Notice page', 'conformkit' ); ?></th>
@@ -438,6 +445,8 @@ class ConformKit_Settings {
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=conformkit-shop' ) ); ?>"><?php esc_html_e( 'Open the shop settings', 'conformkit' ); ?></a>
 			</p>
 			<?php endif; ?>
+
+			<?php ConformKit_Odr::section(); ?>
 
 			<hr />
 			<h2><?php esc_html_e( 'Legal', 'conformkit' ); ?></h2>

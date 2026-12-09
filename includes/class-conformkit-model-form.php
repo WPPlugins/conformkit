@@ -71,26 +71,21 @@ class ConformKit_Model_Form {
 	}
 
 	/**
-	 * ACSD - Rândurile modelului, în limba site-ului. Textul vine din traducere,
-	 * deci fiecare limbă trebuie să aibă textul oficial al anexei.
+	 * ACSD - Rândurile modelului, cu textul oficial al anexei I(B) în limba anunțului
+	 * (date în ConformKit_Official_Texts, nu traduceri gettext).
 	 *
+	 * @param string $language Cod de limbă; gol = limba curentă.
 	 * @return array<mixed> title, intro, lines, note.
 	 */
-	public static function text() {
+	public static function text( $language = '' ) {
+		$lines = (array) ConformKit_Official_Texts::get( 'lines', $language );
+		array_unshift( $lines, sprintf( (string) ConformKit_Official_Texts::get( 'to', $language ), self::trader_line() ) );
+
 		return array(
-			'title' => __( 'Model withdrawal form', 'conformkit' ),
-			'intro' => __( '(complete and return this form only if you wish to withdraw from the contract)', 'conformkit' ),
-			'lines' => array(
-				/* translators: %s: trader name, address, phone and email */
-				sprintf( __( 'To %s:', 'conformkit' ), self::trader_line() ),
-				__( 'I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),', 'conformkit' ),
-				__( 'Ordered on (*)/received on (*),', 'conformkit' ),
-				__( 'Name of consumer(s),', 'conformkit' ),
-				__( 'Address of consumer(s),', 'conformkit' ),
-				__( 'Signature of consumer(s) (only if this form is notified on paper),', 'conformkit' ),
-				__( 'Date', 'conformkit' ),
-			),
-			'note'  => __( '(*) Delete as appropriate.', 'conformkit' ),
+			'title' => (string) ConformKit_Official_Texts::get( 'title', $language ),
+			'intro' => (string) ConformKit_Official_Texts::get( 'intro', $language ),
+			'lines' => $lines,
+			'note'  => (string) ConformKit_Official_Texts::get( 'note', $language ),
 		);
 	}
 
@@ -138,16 +133,39 @@ class ConformKit_Model_Form {
 		if ( ! isset( $_GET[ self::QUERY ] ) || 'pdf' !== $_GET[ self::QUERY ] ) {
 			return;
 		}
+		// ACSD - Doar când modulul de retragere e pornit (audit Tester #645 L1).
+		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_enabled' ) ) {
+			return;
+		}
 
-		$t     = self::text();
-		$lines = array( array( $t['title'], 15, true ), array( $t['intro'], 10, false ) );
+		$language = ConformKit_Assets::current_language();
+		$cache    = 'conformkit_model_pdf_' . $language;
+		$hash     = md5( self::trader_line() . CONFORMKIT_VERSION );
+		$stored   = get_transient( $cache );
+		$t        = self::text( $language );
+		$lines    = array( array( $t['title'], 15, true ), array( $t['intro'], 10, false ) );
 		foreach ( $t['lines'] as $i => $line ) {
 			$lines[] = array( $line, 11, false, $i > 0 );
 		}
 		$lines[] = array( $t['note'], 9, false );
 
-		$pdf  = ConformKit_Pdf::build( $lines );
-		$name = sanitize_file_name( strtolower( $t['title'] ) ) . '.pdf';
+		// ACSD - PDF-ul se refolosește o zi, cât timp datele comerciantului și versiunea sunt aceleași.
+		$pdf = '';
+		if ( is_array( $stored ) && isset( $stored['hash'], $stored['pdf'] ) && $hash === $stored['hash'] && ctype_xdigit( (string) $stored['pdf'] ) ) {
+			$pdf = (string) hex2bin( (string) $stored['pdf'] );
+		}
+		if ( '' === $pdf ) {
+			$pdf = ConformKit_Pdf::build( $lines );
+			set_transient(
+				$cache,
+				array(
+					'hash' => $hash,
+					'pdf'  => bin2hex( $pdf ), // ACSD - Hex: baza de date nu acceptă octeți binari în text.
+				),
+				DAY_IN_SECONDS
+			);
+		}
+		$name = 'withdrawal-form-' . $language . '.pdf';
 
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );

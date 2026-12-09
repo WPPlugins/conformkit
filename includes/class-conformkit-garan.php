@@ -194,7 +194,10 @@ class ConformKit_Garan {
 
 		wp_mkdir_p( dirname( $path ) );
 		$ok = imagepng( $im, $path, 6 );
-		imagedestroy( $im );
+		// ACSD - PHP 8+ frees GD images itself; imagedestroy() is deprecated from 8.5.
+		if ( PHP_VERSION_ID < 80000 ) {
+			imagedestroy( $im );
+		}
 		return (bool) $ok;
 	}
 

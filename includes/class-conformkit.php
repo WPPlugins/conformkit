@@ -17,6 +17,9 @@ class ConformKit {
 		add_action( 'admin_init', array( 'ConformKit_Settings', 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( 'ConformKit_Settings', 'enqueue' ) );
 		add_action( 'admin_notices', array( 'ConformKit_Settings', 'admin_notice' ) );
+		ConformKit_Odr::init();
+		ConformKit_Anpc::init();
+		ConformKit_Mediator::init();
 
 		// ACSD - Pagina ștearsă se reface și fără reactivare (inclusiv pe multisite).
 		add_action( 'admin_init', array( 'ConformKit_Notice', 'ensure_page' ) );
@@ -91,6 +94,10 @@ class ConformKit {
 			'conformkit_product_action'  => 'popup',
 			'conformkit_link_target'     => 'page',
 			'conformkit_custom_url'      => '',
+			// ACSD - Read in wp_footer: must exist (autoload) so a missing option costs no query.
+			'conformkit_anpc_sal'        => 'off',
+			'conformkit_anpc_sal_src'    => '',
+			'conformkit_mediator'        => ConformKit_Mediator::defaults(),
 		);
 		foreach ( $defaults as $key => $value ) {
 			if ( false === get_option( $key, false ) ) {

@@ -1,7 +1,7 @@
 <?php
 /**
  * ACSD - Tabul „ConformKit” din datele produsului (eticheta GARAN) și puntea spre pluginul
- * companion „Product Compliance Fields” (GPSR, baterie, CRA, operator UE, EUDR).
+ * companion „ConformKit Product Compliance Fields” (GPSR, baterie, CRA, operator UE, EUDR).
  * Informațiile de siguranță ale produsului (Reg. (UE) 2023/988, art. 19) se completează și se
  * afișează în acel plugin; ConformKit doar le citește pentru verificări.
  *
@@ -15,8 +15,8 @@ class ConformKit_Product {
 	/**
 	 * ACSD - Slug-ul și fișierul pluginului companion de pe wordpress.org.
 	 */
-	const COMPANION      = 'product-compliance-fields';
-	const COMPANION_FILE = 'product-compliance-fields/product-compliance-fields.php';
+	const COMPANION      = 'conformkit-product-compliance-fields';
+	const COMPANION_FILE = 'conformkit-product-compliance-fields/conformkit-product-compliance-fields.php';
 
 	/**
 	 * ACSD - Meta din ConformKit 0.5 (înainte de mutare); citite doar dacă pluginul companion lipsește.
@@ -43,7 +43,7 @@ class ConformKit_Product {
 	 * @return bool
 	 */
 	public static function companion_active() {
-		return function_exists( 'pcf_get_product_data' );
+		return function_exists( 'ckpcf_get_product_data' );
 	}
 
 	/**
@@ -192,7 +192,7 @@ class ConformKit_Product {
 		if ( self::companion_active() ) {
 			esc_html_e( 'Product safety (GPSR), battery, security-update and EU operator information: see the Compliance tab.', 'conformkit' );
 		} else {
-			esc_html_e( 'Product safety (GPSR), battery, security-update and EU operator information are handled by the free Product Compliance Fields plugin. Turn it on under ConformKit > Shop.', 'conformkit' );
+			esc_html_e( 'Product safety (GPSR), battery, security-update and EU operator information are handled by the free ConformKit Product Compliance Fields plugin. Turn it on under ConformKit > Shop.', 'conformkit' );
 		}
 		echo '</p></div>';
 
@@ -250,7 +250,7 @@ class ConformKit_Product {
 	public static function gpsr( $product ) {
 		$out = array();
 		if ( self::companion_active() ) {
-			$data = (array) pcf_get_product_data( $product );
+			$data = (array) ckpcf_get_product_data( $product );
 			foreach ( array_keys( self::GPSR ) as $key ) {
 				if ( isset( $data[ $key ] ) && '' !== (string) $data[ $key ] ) {
 					$out[ $key ] = (string) $data[ $key ];

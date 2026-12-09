@@ -25,7 +25,7 @@ class ConformKit_Shop {
 		}
 
 		$dir = CONFORMKIT_PATH . 'includes/';
-		foreach ( array( 'install', 'shop-settings', 'withdrawal', 'model-form', 'pdf', 'company', 'withdrawal-admin', 'prices', 'garan', 'product', 'claim' ) as $file ) {
+		foreach ( array( 'install', 'shop-settings', 'official-texts', 'withdrawal', 'model-form', 'pdf', 'company', 'withdrawal-admin', 'prices', 'garan', 'product', 'claim', 'privacy' ) as $file ) {
 			require_once $dir . 'class-conformkit-' . $file . '.php';
 		}
 
@@ -49,6 +49,7 @@ class ConformKit_Shop {
 		ConformKit_Garan::init();
 		ConformKit_Product::init();
 		ConformKit_Claim::init();
+		ConformKit_Privacy::init();
 	}
 
 	/**

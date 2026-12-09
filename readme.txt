@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,10 +38,10 @@ notice.
 Every module is off until you turn it on, under ConformKit > Shop. Nothing is locked.
 
 * **GARAN label** (Annex II of Regulation (EU) 2025/1960) for products whose producer offers a commercial guarantee of durability longer than two years. You enter the years, the producer and the model on the product; ConformKit fills in only those fields, in the Inter font, and leaves the rest of the official label untouched. Full label or nested display that opens on the first click or tap. Shortcode `[conformkit_garan]`.
-* **Withdrawal button** (Directive (EU) 2023/2673): a two-step "Withdraw from contract here" / "Confirm withdrawal here" form, saved before any email is sent, with a confirmation to the customer, a link in My Account and the order emails, a list of requests in the admin and CSV export. Shortcode `[conformkit_withdrawal]`.
-* **Model withdrawal form** (Annex I(B) of Directive 2011/83/EU) filled in with your company details, printable and as PDF. Shortcode `[conformkit_withdrawal_model]`.
+* **Withdrawal button** (Directive (EU) 2023/2673): a two-step "Withdraw from contract here" / "Confirm withdrawal" form, with the official button wording of Article 11a in the language of the notice (24 EU languages), saved before any email is sent, with a confirmation to the customer, a link in My Account and the order emails, a list of requests in the admin and CSV export. Shortcode `[conformkit_withdrawal]`.
+* **Model withdrawal form** (Annex I(B) of Directive 2011/83/EU) with the official text in all 24 EU languages (EUR-Lex), filled in with your company details, printable and as PDF. Shortcode `[conformkit_withdrawal_model]`.
 * **Lowest price of the last 30 days** next to every discount (Omnibus, Article 6a of Directive 98/6/EC). The price history is written when a product is saved, so the shop pages make no extra database queries. A warning tells you when the crossed-out price is not that price.
-* **Product safety (GPSR), batteries, security updates (CRA), EU operator:** one click in ConformKit > Shop installs the free companion plugin [Product Compliance Fields](https://wordpress.org/plugins/product-compliance-fields/), which adds these fields per product, per category and shop-wide. ConformKit reads them for its checks.
+* **Product safety (GPSR), batteries, security updates (CRA), EU operator:** one click in ConformKit > Shop installs the free companion plugin [ConformKit Product Compliance Fields](https://wordpress.org/plugins/conformkit-product-compliance-fields/), which adds these fields per product, per category and shop-wide. ConformKit reads them for its checks.
 * **Defect claim form** under the legal guarantee of conformity: the customer chooses repair, replacement, a price reduction or ending the contract. Each claim is saved, confirmed by email and listed in the admin with CSV export. Shortcode `[conformkit_claim]`.
 * **Company details** in the footer or anywhere with `[conformkit_company]`.
 
@@ -75,6 +75,8 @@ own server and saved in wp-content/uploads/conformkit/garan.
 
 ConformKit is an independent product. It is not affiliated with, endorsed by, or
 sponsored by the European Commission or any institution of the European Union.
+
+More from the developer: https://andreacreative.ro/plugins/
 
 == Frequently Asked Questions ==
 
@@ -114,8 +116,21 @@ checkout, and it is printed only once either way.
 
 == Changelog ==
 
+= 0.5.3 =
+* Hardening: claims created by extensions (ConformKit_Claim::create) are cleaned the same way as the claim form.
+
+= 0.5.2 =
+* The model withdrawal form now uses the official text of Annex I(B) of Directive 2011/83/EU (as amended by Directive (EU) 2019/2161) in all 24 EU languages, in the language of the notice, on the page and in the PDF. Source: EUR-Lex, each language version. In Irish the official text has only the first line in Irish; the rest is published in English and kept that way.
+* The withdrawal button and the confirmation button use the official wording of Article 11a of Directive 2011/83/EU (inserted by Directive (EU) 2023/2673) in the language of the notice. The confirmation button now reads "Confirm withdrawal", as the Directive requires. Filter `conformkit_official_text` for an equivalent unambiguous wording.
+* The model form PDF link answers only when the withdrawal module is on, and the PDF is cached for a day.
+* New: France, consumer mediator. The French Consumer Code (articles L.616-1 and R.616-1) asks traders to show the details of their consumer mediator visibly on their website, including the mediator's website. Enter the mediator's name, postal address and website on the ConformKit page and show them in the footer, or place them with the [conformkit_mediator] shortcode. Off by default; ConformKit shows only what you enter.
+* New: Romania, ANPC SAL pictogram. Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks shops selling to consumers in Romania for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the SOL pictogram is no longer used. Download the official pictogram from anpc.ro, choose it on the ConformKit page and show it in the footer, or place it with the [conformkit_anpc_sal] shortcode. ConformKit does not ship or change the image. Off by default.
+* New: check for the old EU online dispute resolution (ODR) link. The EU ODR platform was closed on 20 July 2025 (Regulation (EU) 2024/3228). On the ConformKit page, one click looks for links to ec.europa.eu/consumers/odr in pages, posts, products, Elementor content, menus and widgets, and lists them with an Edit button. For normal content a second button removes the link and keeps its text (WordPress keeps a revision). Nothing runs on its own.
+* Privacy: withdrawal statements and defect claims are included in Tools > Export Personal Data and Erase Personal Data. Erasing follows the WooCommerce setting "Remove personal data from orders": when it is off they are kept as order records and the request says so; when it is on, name, email, address, note and defect text are anonymised (the products and dates stay).
+* For developers: `ConformKit_Claim::create( $order, $data )` saves a defect claim and sends the usual emails (used by ConformKit Pro for claims from My Account).
+
 = 0.5.1 =
-* Fix: ConformKit > Shop no longer shows an Install button for Product Compliance Fields while that plugin is not on wordpress.org (it gave "Plugin not found"); the button appears as soon as it is available.
+* Fix: ConformKit > Shop no longer shows an Install button for ConformKit Product Compliance Fields while that plugin is not on wordpress.org (it gave "Plugin not found"); the button appears as soon as it is available.
 * Fix: the lowest-price history is now filled in after activation and updates (it was scheduled too early, before WooCommerce's Action Scheduler was ready); no more "loaded too early" notice.
 * Faster pages: the display settings are created at activation and load with the other settings, so no extra database queries on the front end.
 * The notice page is only recreated by users who can publish pages, and no longer when you moved it to the trash (an admin notice tells you instead).
@@ -125,7 +140,7 @@ checkout, and it is printed only once either way.
 = 0.5.0 =
 * New: GARAN label for the commercial guarantee of durability, full or nested, filled in on the product.
 * New: link to the notice on the WooCommerce product page, as a link or a popup.
-* Product safety (GPSR) and the other product fields live in the free companion plugin Product Compliance Fields; ConformKit > Shop installs or activates it and ConformKit reads its data.
+* Product safety (GPSR) and the other product fields live in the free companion plugin ConformKit Product Compliance Fields; ConformKit > Shop installs or activates it and ConformKit reads its data.
 * New: defect claim form under the legal guarantee, with email confirmation, admin list and CSV export.
 * New in the free plugin: withdrawal button with confirmation email, model withdrawal form with PDF, company details and the lowest price of the last 30 days. Every module is off until you turn it on.
 * Withdrawal form: the per-order limit counts only wrong order/email pairs, the visitor IP is REMOTE_ADDR (filter conformkit_client_ip), and a partial withdrawal can be repeated only after 24 hours.

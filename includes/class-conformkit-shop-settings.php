@@ -527,7 +527,7 @@ class ConformKit_Shop_Settings {
 				</table>
 
 				<h2><?php esc_html_e( 'Product compliance fields', 'conformkit' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Product safety information (GPSR, Regulation (EU) 2023/988, Article 19), batteries, the security-update period (Cyber Resilience Act), the EU economic operator and the EUDR reference are handled by the free companion plugin Product Compliance Fields, from wordpress.org. ConformKit reads its data for its checks.', 'conformkit' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Product safety information (GPSR, Regulation (EU) 2023/988, Article 19), batteries, the security-update period (Cyber Resilience Act), the EU economic operator and the EUDR reference are handled by the free companion plugin ConformKit Product Compliance Fields, from wordpress.org. ConformKit reads its data for its checks.', 'conformkit' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Product compliance fields', 'conformkit' ); ?></th>
@@ -536,18 +536,18 @@ class ConformKit_Shop_Settings {
 							$ck_state = ConformKit_Product::companion_state();
 							$ck_url   = ConformKit_Product::companion_action_url();
 							if ( 'active' === $ck_state ) {
-								echo '<p><span class="dashicons dashicons-yes" style="color:#008a20;"></span> ' . esc_html__( 'Active.', 'conformkit' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=pcf-settings' ) ) . '">' . esc_html__( 'Settings', 'conformkit' ) . '</a></p>';
+								echo '<p><span class="dashicons dashicons-yes" style="color:#008a20;"></span> ' . esc_html__( 'Active.', 'conformkit' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=ckpcf-settings' ) ) . '">' . esc_html__( 'Settings', 'conformkit' ) . '</a></p>';
 							} elseif ( '' !== $ck_url ) {
-								$ck_label = 'installed' === $ck_state ? __( 'Activate Product Compliance Fields', 'conformkit' ) : __( 'Install Product Compliance Fields', 'conformkit' );
+								$ck_label = 'installed' === $ck_state ? __( 'Activate ConformKit Product Compliance Fields', 'conformkit' ) : __( 'Install ConformKit Product Compliance Fields', 'conformkit' );
 								echo '<p><a class="button button-secondary" href="' . esc_url( $ck_url ) . '">' . esc_html( $ck_label ) . '</a></p>';
 							} elseif ( 'missing' === $ck_state && current_user_can( 'install_plugins' ) ) {
 								// ACSD - Încă nu e pe wordpress.org: fără buton care ar da „Plugin not found”.
-								echo '<p>' . esc_html__( 'Product Compliance Fields is not available on wordpress.org yet. This section will offer the install as soon as it is.', 'conformkit' ) . '</p>';
+								echo '<p>' . esc_html__( 'ConformKit Product Compliance Fields is not available on wordpress.org yet. This section will offer the install as soon as it is.', 'conformkit' ) . '</p>';
 							} else {
-								echo '<p>' . esc_html__( 'Ask an administrator to install the Product Compliance Fields plugin.', 'conformkit' ) . '</p>';
+								echo '<p>' . esc_html__( 'Ask an administrator to install the ConformKit Product Compliance Fields plugin.', 'conformkit' ) . '</p>';
 							}
 							if ( 'active' !== $ck_state && ConformKit_Product::has_legacy_data() ) {
-								echo '<p class="description" style="color:#b32d2e;">' . esc_html__( 'You have product safety data saved with an earlier ConformKit version. It is kept, but it is not shown on product pages until Product Compliance Fields is active; the plugin copies it over once.', 'conformkit' ) . '</p>';
+								echo '<p class="description" style="color:#b32d2e;">' . esc_html__( 'You have product safety data saved with an earlier ConformKit version. It is kept, but it is not shown on product pages until ConformKit Product Compliance Fields is active; the plugin copies it over once.', 'conformkit' ) . '</p>';
 							}
 							?>
 						</td>

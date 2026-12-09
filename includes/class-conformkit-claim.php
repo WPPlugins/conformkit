@@ -185,6 +185,47 @@ class ConformKit_Claim {
 	}
 
 	/**
+	 * ACSD - API pentru extensii (ConformKit Pro, formularul din Contul meu): salvează, apoi trimite emailurile.
+	 * Apelantul verifică deja comanda, drepturile, nonce-ul și limitele.
+	 *
+	 * @param WC_Order     $order Comanda.
+	 * @param array<mixed> $input name, product, noticed (Y-m-d), defect, remedy.
+	 * @return int ID-ul reclamației sau 0.
+	 */
+	public static function create( $order, $input ) {
+		$input = wp_parse_args(
+			$input,
+			array(
+				'name'    => '',
+				'product' => '',
+				'noticed' => '',
+				'defect'  => '',
+				'remedy'  => '',
+			)
+		);
+		// ACSD - Sanitize here too: callers are extensions, not only our own form.
+		$input['name']    = sanitize_text_field( (string) $input['name'] );
+		$input['product'] = sanitize_text_field( (string) $input['product'] );
+		$input['defect']  = sanitize_textarea_field( (string) $input['defect'] );
+		$input['noticed'] = sanitize_text_field( (string) $input['noticed'] );
+		$input['remedy']  = sanitize_key( (string) $input['remedy'] );
+		if ( ! $order instanceof WC_Order || '' === trim( $input['defect'] ) || ! isset( self::remedies()[ $input['remedy'] ] ) ) {
+			return 0;
+		}
+		if ( '' === $input['name'] ) {
+			$input['name'] = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+		}
+		if ( '' !== $input['noticed'] && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $input['noticed'] ) ) {
+			$input['noticed'] = '';
+		}
+		$id = self::save( $order, $input );
+		if ( $id ) {
+			self::notify( $order, self::get( $id ) );
+		}
+		return $id;
+	}
+
+	/**
 	 * @param int $order_id Comanda.
 	 * @return bool
 	 */

@@ -101,7 +101,7 @@ class ConformKit_Withdrawal {
 		if ( ! $url ) {
 			return;
 		}
-		echo '<p class="conformkit-withdrawal-link"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Withdraw from contract here', 'conformkit' ) . '</a></p>';
+		echo '<p class="conformkit-withdrawal-link"><a href="' . esc_url( $url ) . '">' . esc_html( ConformKit_Official_Texts::get( 'button' ) ) . '</a></p>';
 	}
 
 	/**
@@ -144,10 +144,10 @@ class ConformKit_Withdrawal {
 			return;
 		}
 		if ( $plain_text ) {
-			echo "\n" . esc_html__( 'Withdraw from contract here', 'conformkit' ) . ': ' . esc_url_raw( $url ) . "\n";
+			echo "\n" . esc_html( ConformKit_Official_Texts::get( 'button' ) ) . ': ' . esc_url_raw( $url ) . "\n";
 			return;
 		}
-		echo '<p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Withdraw from contract here', 'conformkit' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( $url ) . '">' . esc_html( ConformKit_Official_Texts::get( 'button' ) ) . '</a></p>';
 	}
 
 	/**
@@ -761,7 +761,7 @@ class ConformKit_Withdrawal {
 			<?php wp_nonce_field( self::NONCE, '_conformkit_withdrawal_nonce' ); ?>
 			<input type="hidden" name="conformkit_key" value="<?php echo esc_attr( $key ); ?>">
 			<input type="hidden" name="conformkit_step" value="1">
-			<p><button type="submit" class="button conformkit-button"><?php esc_html_e( 'Withdraw from contract here', 'conformkit' ); ?></button></p>
+			<p><button type="submit" class="button conformkit-button"><?php echo esc_html( ConformKit_Official_Texts::get( 'button' ) ); ?></button></p>
 		</form>
 		<?php
 	}
@@ -788,7 +788,7 @@ class ConformKit_Withdrawal {
 			<?php echo wp_kses_post( self::statement_html( $order, $row ) ); ?>
 			<input type="hidden" name="conformkit_token" value="<?php echo esc_attr( $state['token'] ); ?>">
 			<input type="hidden" name="conformkit_step" value="2">
-			<p><button type="submit" class="button conformkit-button"><?php esc_html_e( 'Confirm withdrawal here', 'conformkit' ); ?></button></p>
+			<p><button type="submit" class="button conformkit-button"><?php echo esc_html( ConformKit_Official_Texts::get( 'confirm' ) ); ?></button></p>
 		</form>
 		<?php
 	}

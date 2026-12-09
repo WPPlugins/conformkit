@@ -41,15 +41,25 @@ foreach ( array(
 	'conformkit_claims_enabled',
 	'conformkit_claims_page',
 	'conformkit_options_version',
+	'conformkit_odr_scan',
+	'conformkit_anpc_sal',
+	'conformkit_anpc_sal_image',
+	'conformkit_anpc_sal_src',
+	'conformkit_mediator',
 ) as $conformkit_option ) {
 	delete_option( $conformkit_option );
 }
 
-// ACSD - Implicitele GPSR vechi se șterg doar după ce Product Compliance Fields le-a copiat.
-if ( 'done' === get_option( 'pcf_migrated' ) ) {
+// ACSD - Implicitele GPSR vechi se șterg doar după ce ConformKit Product Compliance Fields le-a copiat.
+if ( 'done' === get_option( 'ckpcf_migrated' ) ) {
 	foreach ( array( 'conformkit_gpsr_manufacturer', 'conformkit_gpsr_responsible', 'conformkit_gpsr_warnings' ) as $conformkit_option ) {
 		delete_option( $conformkit_option );
 	}
 }
 
 delete_transient( 'conformkit_pcf_available' );
+
+// ACSD - PDF-urile modelului de formular păstrate în cache (câte unul pe limbă).
+foreach ( array( 'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv' ) as $conformkit_language ) {
+	delete_transient( 'conformkit_model_pdf_' . $conformkit_language );
+}
