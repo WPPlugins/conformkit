@@ -23,18 +23,29 @@ class ConformKit_Settings {
 	 * @return void
 	 */
 	public static function enqueue( $hook ) {
-		if ( 'toplevel_page_conformkit' !== $hook ) {
+		if ( ! in_array( $hook, array( 'toplevel_page_conformkit', 'conformkit_page_conformkit-shop' ), true ) ) {
 			return;
 		}
 
-		// ACSD - Media Library picker for the ANPC SAL pictogram.
-		wp_enqueue_media();
 		wp_enqueue_script(
 			'conformkit-admin',
 			CONFORMKIT_URL . 'assets/js/conformkit-admin.js',
-			array( 'media-editor' ),
+			array(),
 			CONFORMKIT_VERSION,
 			true
+		);
+
+		// ACSD - iOS-style switch for on/off settings (input.conformkit-switch).
+		wp_register_style( 'conformkit-admin', false, array(), CONFORMKIT_VERSION );
+		wp_enqueue_style( 'conformkit-admin' );
+		wp_add_inline_style(
+			'conformkit-admin',
+			'input[type=checkbox].conformkit-switch{-webkit-appearance:none;appearance:none;position:relative;width:52px;height:28px;margin:0 8px 0 0;border:0;border-radius:14px;background:#757575;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);cursor:pointer;vertical-align:middle;transition:background .2s}'
+			. 'input[type=checkbox].conformkit-switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;margin:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}'
+			. 'input[type=checkbox].conformkit-switch:checked{background:#2271b1}'
+			. 'input[type=checkbox].conformkit-switch:checked::before{content:"";transform:translateX(24px)}'
+			. 'input[type=checkbox].conformkit-switch:focus-visible{outline:2px solid #2271b1;outline-offset:2px}'
+			. '@media (prefers-reduced-motion:reduce){input[type=checkbox].conformkit-switch,input[type=checkbox].conformkit-switch::before{transition:none}}'
 		);
 	}
 
@@ -69,7 +80,9 @@ class ConformKit_Settings {
 			)
 		);
 
-		foreach ( array( 'conformkit_footer_link', 'conformkit_checkout', 'conformkit_product' ) as $key ) {
+		// ACSD - Checkout and product placements exist only with WooCommerce (otherwise saving would reset them).
+		$woo = class_exists( 'WooCommerce' );
+		foreach ( $woo ? array( 'conformkit_footer_link', 'conformkit_checkout', 'conformkit_product' ) : array( 'conformkit_footer_link' ) as $key ) {
 			register_setting(
 				self::GROUP,
 				$key,
@@ -81,11 +94,12 @@ class ConformKit_Settings {
 			);
 		}
 
-		foreach ( array(
-			'conformkit_footer_action'   => 'link',
-			'conformkit_checkout_action' => 'popup',
-			'conformkit_product_action'  => 'popup',
-		) as $key => $default ) {
+		$actions = array( 'conformkit_footer_action' => 'link' );
+		if ( $woo ) {
+			$actions['conformkit_checkout_action'] = 'popup';
+			$actions['conformkit_product_action']  = 'popup';
+		}
+		foreach ( $actions as $key => $default ) {
 			register_setting(
 				self::GROUP,
 				$key,
@@ -271,7 +285,7 @@ class ConformKit_Settings {
 			'popup' => __( 'Open the notice in a popup', 'conformkit' ),
 		);
 		?>
-		<select name="<?php echo esc_attr( $option ); ?>">
+		<select name="<?php echo esc_attr( $option ); ?>" aria-label="<?php esc_attr_e( 'When clicked', 'conformkit' ); ?>">
 			<?php foreach ( $labels as $value => $label ) : ?>
 				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>>
 					<?php echo esc_html( $label ); ?>
@@ -282,29 +296,42 @@ class ConformKit_Settings {
 	}
 
 	/**
-	 * ACSD - Selectorul de mod pentru o plasare.
+	 * ACSD - On/off switch for a placement; when on, the display and click options show.
+	 * Off: the mode select is disabled, so only the hidden "off" is sent.
 	 *
-	 * @param string $option   Numele opțiunii.
-	 * @param string $fallback Implicit.
-	 *
+	 * @param string $option          Mode option.
+	 * @param string $fallback        Default mode.
+	 * @param string $action          Action option.
+	 * @param string $action_fallback Default action.
+	 * @param string $label           Accessible name of the switch.
+	 * @param string $after           Extra HTML inside the options (already escaped).
 	 * @return void
 	 */
-	private static function mode_select( $option, $fallback = 'text' ) {
+	private static function placement( $option, $fallback, $action, $action_fallback, $label, $after = '' ) {
 		$current = ConformKit_Notice::display_mode( $option, $fallback );
+		$on      = 'off' !== $current;
+		$box     = $option . '-options';
 		$labels  = array(
-			'off'       => __( 'Do not show', 'conformkit' ),
 			'text'      => __( 'Text only', 'conformkit' ),
 			'icon_text' => __( 'Icon and text', 'conformkit' ),
 			'icon'      => __( 'Icon only', 'conformkit' ),
 		);
 		?>
-		<select name="<?php echo esc_attr( $option ); ?>">
-			<?php foreach ( $labels as $value => $label ) : ?>
-				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>>
-					<?php echo esc_html( $label ); ?>
-				</option>
-			<?php endforeach; ?>
-		</select>
+		<p>
+			<input type="checkbox" class="conformkit-switch" role="switch" id="<?php echo esc_attr( $option . '-switch' ); ?>" data-conformkit-switch aria-controls="<?php echo esc_attr( $box ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php checked( $on ); ?>>
+		</p>
+		<input type="hidden" name="<?php echo esc_attr( $option ); ?>" value="off">
+		<div id="<?php echo esc_attr( $box ); ?>" class="conformkit-switch-options" <?php echo $on ? '' : 'hidden'; ?>>
+			<select name="<?php echo esc_attr( $option ); ?>" aria-label="<?php esc_attr_e( 'How it looks', 'conformkit' ); ?>" data-conformkit-off-disable <?php disabled( ! $on ); ?>>
+				<?php foreach ( $labels as $value => $text ) : ?>
+					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>>
+						<?php echo esc_html( $text ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<?php self::action_select( $action, $action_fallback ); ?>
+			<?php echo $after; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller. ?>
+		</div>
 		<?php
 	}
 
@@ -377,28 +404,47 @@ class ConformKit_Settings {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Link in the footer', 'conformkit' ); ?></th>
 						<td>
-							<?php self::mode_select( 'conformkit_footer_link' ); ?>
-							<?php self::action_select( 'conformkit_footer_action', 'link' ); ?>
+							<?php self::placement( 'conformkit_footer_link', 'text', 'conformkit_footer_action', 'link', __( 'Link in the footer', 'conformkit' ) ); ?>
 						</td>
 					</tr>
+					<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Reminder at the WooCommerce checkout', 'conformkit' ); ?></th>
 						<td>
-							<?php self::mode_select( 'conformkit_checkout' ); ?>
-							<?php self::action_select( 'conformkit_checkout_action', 'popup' ); ?>
-							<p class="description"><?php esc_html_e( 'The popup shows the official notice without taking the customer away from the checkout. Without JavaScript the link still opens the page.', 'conformkit' ); ?></p>
-							<p class="description"><?php esc_html_e( 'The shortcode [conformkit_notice] places the notice itself anywhere else.', 'conformkit' ); ?></p>
+							<?php
+							self::placement(
+								'conformkit_checkout',
+								'text',
+								'conformkit_checkout_action',
+								'popup',
+								__( 'Reminder at the WooCommerce checkout', 'conformkit' ),
+								'<p class="description">' . esc_html__( 'The popup shows the official notice without taking the customer away from the checkout. Without JavaScript the link still opens the page.', 'conformkit' ) . '</p>'
+								. '<p class="description">' . esc_html__( 'The shortcode [conformkit_notice] places the notice itself anywhere else.', 'conformkit' ) . '</p>'
+							);
+							?>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'On the WooCommerce product page', 'conformkit' ); ?></th>
 						<td>
-							<?php self::mode_select( 'conformkit_product', 'off' ); ?>
-							<?php self::action_select( 'conformkit_product_action', 'popup' ); ?>
-							<p class="description"><?php esc_html_e( 'Under the add to cart button, on every product.', 'conformkit' ); ?></p>
+							<?php
+							self::placement(
+								'conformkit_product',
+								'off',
+								'conformkit_product_action',
+								'popup',
+								__( 'On the WooCommerce product page', 'conformkit' ),
+								'<p class="description">' . esc_html__( 'Under the add to cart button, on every product.', 'conformkit' ) . '</p>'
+							);
+							?>
 						</td>
 					</tr>
-					<tr>
+					<?php endif; ?>
+					<?php
+					// ACSD - Only useful while at least one placement is on.
+					$any_on = 'off' !== ConformKit_Notice::display_mode( 'conformkit_footer_link', 'text' ) || ( class_exists( 'WooCommerce' ) && ( 'off' !== ConformKit_Notice::display_mode( 'conformkit_checkout', 'text' ) || 'off' !== ConformKit_Notice::display_mode( 'conformkit_product', 'off' ) ) );
+					?>
+					<tr id="conformkit-target-row" data-conformkit-any="conformkit_footer_link-switch conformkit_checkout-switch conformkit_product-switch" <?php echo $any_on ? '' : 'hidden'; ?>>
 						<th scope="row"><?php esc_html_e( 'Where the link points', 'conformkit' ); ?></th>
 						<td>
 							<?php $target = get_option( 'conformkit_link_target', 'page' ); ?>

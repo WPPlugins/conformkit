@@ -28,7 +28,7 @@ class ConformKit_Withdrawal_Admin {
 			'conformkit',
 			__( 'Withdrawals', 'conformkit' ),
 			__( 'Withdrawals', 'conformkit' ),
-			ConformKit_Shop_Settings::CAP,
+			ConformKit_Shop_Settings::cap(),
 			self::SLUG,
 			array( __CLASS__, 'page' )
 		);
@@ -62,7 +62,7 @@ class ConformKit_Withdrawal_Admin {
 	 * @return void
 	 */
 	public static function page() {
-		if ( ! current_user_can( ConformKit_Shop_Settings::CAP ) ) {
+		if ( ! current_user_can( ConformKit_Shop_Settings::cap() ) ) {
 			return;
 		}
 
@@ -95,7 +95,7 @@ class ConformKit_Withdrawal_Admin {
 					<tr><td colspan="6"><?php esc_html_e( 'No withdrawals yet.', 'conformkit' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $row ) : ?>
-					<?php $order = wc_get_order( (int) $row['order_id'] ); ?>
+					<?php $order = function_exists( 'wc_get_order' ) && $row['order_id'] ? wc_get_order( (int) $row['order_id'] ) : null; ?>
 					<tr>
 						<td><?php echo esc_html( ConformKit_Withdrawal::format_time( $row['submitted_at'] ) ); ?></td>
 						<td>
@@ -140,7 +140,7 @@ class ConformKit_Withdrawal_Admin {
 	 * @return void
 	 */
 	public static function export() {
-		if ( ! current_user_can( ConformKit_Shop_Settings::CAP ) ) {
+		if ( ! current_user_can( ConformKit_Shop_Settings::cap() ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'conformkit' ), 403 );
 		}
 		check_admin_referer( 'conformkit_export' );

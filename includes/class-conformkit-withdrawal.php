@@ -3,6 +3,7 @@
  * ACSD - Butonul de retragere: Directiva (UE) 2023/2673, art. 11a din Directiva 2011/83/UE.
  * Pasul 1: declarația (nume, comandă, email). Pasul 2: „Confirmați retragerea aici”.
  * Declarația se salvează înainte de orice email; clientul primește confirmarea pe email.
+ * Fără WooCommerce: clientul scrie el referința contractului și ce retrage (nu există comenzi de verificat).
  *
  * @package ConformKit
  */
@@ -13,9 +14,22 @@ class ConformKit_Withdrawal {
 
 	const NONCE = 'conformkit_withdrawal';
 
-	const SHORTCODE  = 'conformkit_withdrawal';
-	const TOKEN_TTL  = 1800;
-	const RATE_LIMIT = 10;
+	const SHORTCODE      = 'conformkit_withdrawal';
+	const LINK_SHORTCODE = 'conformkit_withdrawal_link';
+	const TOKEN_TTL      = 1800;
+	const RATE_LIMIT     = 10;
+
+	// ACSD - Without WooCommerce anyone can type any email: caps per recipient and per site.
+	const MAIL_PER_DAY  = 3;
+	const SITE_PER_HOUR = 20;
+
+	// ACSD - Max lengths of the form fields.
+	const MAX = array(
+		'name'    => 100,
+		'number'  => 64,
+		'items'   => 2000,
+		'address' => 300,
+	);
 
 	/**
 	 * ACSD - Rezultatul cererii curente, afișat de shortcode.
@@ -25,10 +39,19 @@ class ConformKit_Withdrawal {
 	protected static $state = array();
 
 	/**
+	 * ACSD - Link already placed on this page (shortcode or widget)? Then the footer adds nothing.
+	 *
+	 * @var bool
+	 */
+	public static $link_shown = false;
+
+	/**
 	 * @return void
 	 */
 	public static function init() {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
+		add_shortcode( self::LINK_SHORTCODE, array( __CLASS__, 'link_html' ) );
+		add_filter( 'conformkit_official_text', array( __CLASS__, 'own_label' ), 10, 3 );
 
 		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_enabled' ) ) {
 			return;
@@ -39,6 +62,35 @@ class ConformKit_Withdrawal {
 		add_action( 'wp_footer', array( __CLASS__, 'footer_link' ), 12 );
 		add_filter( 'woocommerce_my_account_my_orders_actions', array( __CLASS__, 'account_action' ), 10, 2 );
 		add_action( 'woocommerce_email_after_order_table', array( __CLASS__, 'email_link' ), 20, 4 );
+	}
+
+	/**
+	 * ACSD - The merchant's own clear wording for the button and link (Art. 11a: or a corresponding unambiguous formulation).
+	 *
+	 * @param string $value    Official text.
+	 * @param string $key      Text key.
+	 * @param string $language Language of the notice.
+	 * @return string
+	 */
+	public static function own_label( $value, $key, $language = '' ) {
+		if ( 'button' !== $key ) {
+			return $value;
+		}
+		$own = trim( sanitize_text_field( (string) ConformKit_Shop_Settings::get( 'withdrawal_label' ) ) );
+		if ( '' !== $own ) {
+			return $own;
+		}
+		// ACSD - Romanian default without "aici" (OUG 34/2014 art. 11^1 accepts a similar clear wording).
+		return 'ro' === $language ? 'Retragere din contract' : $value;
+	}
+
+	/**
+	 * ACSD - Are there WooCommerce orders to check against?
+	 *
+	 * @return bool
+	 */
+	public static function woo() {
+		return function_exists( 'wc_get_order' );
 	}
 
 	/**
@@ -94,14 +146,29 @@ class ConformKit_Withdrawal {
 	 * @return void
 	 */
 	public static function footer_link() {
-		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_footer' ) || self::is_form_page() ) {
+		if ( 'yes' !== ConformKit_Shop_Settings::get( 'withdrawal_footer' ) || self::is_form_page() || self::$link_shown ) {
 			return;
 		}
-		$url = self::url();
+		$html = self::link_html();
+		if ( '' !== $html ) {
+			// ACSD - Spacing only for the automatic footer bar; the link itself has none (shortcode, widget).
+			echo '<div class="conformkit-withdrawal-footer" style="text-align:center;padding:8px 16px;">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link_html() escapes.
+		}
+	}
+
+	/**
+	 * ACSD - "Withdraw from contract here" link; also the [conformkit_withdrawal_link] shortcode.
+	 *
+	 * @return string
+	 */
+	public static function link_html() {
+		$url = 'yes' === ConformKit_Shop_Settings::get( 'withdrawal_enabled' ) ? self::url() : '';
 		if ( ! $url ) {
-			return;
+			return '';
 		}
-		echo '<p class="conformkit-withdrawal-link"><a href="' . esc_url( $url ) . '">' . esc_html( ConformKit_Official_Texts::get( 'button' ) ) . '</a></p>';
+		wp_enqueue_style( 'conformkit-shop' );
+		self::$link_shown = true;
+		return '<p class="conformkit-withdrawal-link"><a href="' . esc_url( $url ) . '">' . esc_html( ConformKit_Official_Texts::get( 'button' ) ) . '</a></p>';
 	}
 
 	/**
@@ -259,7 +326,48 @@ class ConformKit_Withdrawal {
 			return;
 		}
 
+		foreach ( self::MAX as $field => $max ) {
+			if ( mb_strlen( $input[ $field ] ) > $max ) {
+				self::$state['error'] = __( 'One of the fields is too long. Please shorten it.', 'conformkit' );
+				return;
+			}
+		}
+
 		// ACSD - Cererile goale nu consumă din limită: verificăm câmpurile înainte.
+		if ( ! self::woo() ) {
+			if ( '' === $input['name'] || ! is_email( $input['email'] ) || '' === $input['number'] || '' === $input['items'] ) {
+				self::$state['error'] = __( 'Please fill in your name, a valid email address, the contract reference and what you withdraw from.', 'conformkit' );
+				return;
+			}
+			if ( ! self::mail_allowed( $input['email'] ) ) {
+				self::$state['error'] = __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' );
+				return;
+			}
+			if ( ! self::rate_ok( 'ip', self::client_ip(), 10 ) ) {
+				self::$state['error'] = __( 'Too many attempts. Please try again in 15 minutes.', 'conformkit' );
+				return;
+			}
+			$token = wp_generate_password( 40, false, false );
+			set_transient(
+				'conformkit_w_' . $token,
+				array(
+					'order_id' => 0,
+					'number'   => $input['number'],
+					'email'    => $input['email'],
+					'name'     => $input['name'],
+					'items'    => $input['items'],
+					'address'  => $input['address'],
+				),
+				self::TOKEN_TTL
+			);
+			self::$state = array(
+				'step'  => 2,
+				'token' => $token,
+				'order' => null,
+				'input' => $input,
+			);
+			return;
+		}
 		if ( '' === $input['name'] || ! is_email( $input['email'] ) || '' === $input['number'] ) {
 			self::$state['error'] = __( 'Please fill in your name, the order number and a valid email address.', 'conformkit' );
 			return;
@@ -338,11 +446,19 @@ class ConformKit_Withdrawal {
 			return;
 		}
 
-		$order = wc_get_order( $data['order_id'] );
-		if ( ! $order ) {
+		$order = ! empty( $data['order_id'] ) && self::woo() ? wc_get_order( $data['order_id'] ) : null;
+		if ( ! $order && ! empty( $data['order_id'] ) ) {
 			self::$state = array(
 				'step'  => 1,
 				'error' => __( 'No order matches this order number and email address.', 'conformkit' ),
+			);
+			return;
+		}
+
+		if ( ! $order && ! self::mail_allowed( (string) $data['email'] ) ) {
+			self::$state = array(
+				'step'  => 1,
+				'error' => __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' ),
 			);
 			return;
 		}
@@ -357,6 +473,10 @@ class ConformKit_Withdrawal {
 		}
 
 		$row = self::get( $id );
+		if ( ! $order ) {
+			self::rate_hit( 'mail', strtolower( (string) $data['email'] ), DAY_IN_SECONDS );
+			self::rate_hit( 'site', 'all', HOUR_IN_SECONDS );
+		}
 		self::notify( $order, $row );
 
 		self::$state = array(
@@ -374,6 +494,27 @@ class ConformKit_Withdrawal {
 	 */
 	protected static function save( $order, $data ) {
 		global $wpdb;
+
+		if ( ! $order ) {
+			// ACSD - No WooCommerce order: the statement is exactly what the customer wrote.
+			$ok = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				ConformKit_Install::table( 'withdrawals' ),
+				array(
+					'order_id'      => 0,
+					'order_number'  => mb_substr( $data['number'], 0, 64 ),
+					'user_id'       => get_current_user_id(),
+					'customer_name' => $data['name'],
+					'email'         => $data['email'],
+					'address'       => $data['address'],
+					'items'         => $data['items'],
+					'note'          => '',
+					'late'          => 0,
+					'submitted_at'  => gmdate( 'Y-m-d H:i:s' ),
+				),
+				array( '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
+			);
+			return $ok ? (int) $wpdb->insert_id : 0;
+		}
 
 		$ok = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 			ConformKit_Install::table( 'withdrawals' ),
@@ -539,6 +680,23 @@ class ConformKit_Withdrawal {
 	}
 
 	/**
+	 * ACSD - Without WooCommerce: may one more confirmation go to this address, and from this site this hour?
+	 *
+	 * @param string $email Recipient.
+	 * @return bool
+	 */
+	public static function mail_allowed( $email ) {
+		/**
+		 * ACSD - Confirmations per recipient per day / per site per hour (no WooCommerce only).
+		 *
+		 * @param int $max Limit.
+		 */
+		$per_mail = (int) apply_filters( 'conformkit_withdrawal_mail_per_day', self::MAIL_PER_DAY );
+		$per_site = (int) apply_filters( 'conformkit_withdrawal_site_per_hour', self::SITE_PER_HOUR );
+		return ! self::rate_blocked( 'mail', strtolower( $email ), $per_mail ) && ! self::rate_blocked( 'site', 'all', $per_site );
+	}
+
+	/**
 	 * ACSD - Limita a fost atinsă?
 	 *
 	 * @param string $scope Domeniul.
@@ -555,11 +713,12 @@ class ConformKit_Withdrawal {
 	 *
 	 * @param string $scope Domeniul.
 	 * @param string $value Valoarea.
+	 * @param int    $ttl   Fereastra, în secunde.
 	 * @return void
 	 */
-	public static function rate_hit( $scope, $value ) {
+	public static function rate_hit( $scope, $value, $ttl = 900 ) {
 		$key = self::rate_key( $scope, $value );
-		set_transient( $key, (int) get_transient( $key ) + 1, 15 * MINUTE_IN_SECONDS );
+		set_transient( $key, (int) get_transient( $key ) + 1, $ttl );
 	}
 
 	/**
@@ -580,8 +739,12 @@ class ConformKit_Withdrawal {
 	 * @return void
 	 */
 	protected static function notify( $order, $row ) {
+		$body = self::statement_html( $order, $row );
+		if ( ! function_exists( 'WC' ) ) {
+			self::notify_plain( $row, $body );
+			return;
+		}
 		$mailer = WC()->mailer();
-		$body   = self::statement_html( $order, $row );
 
 		$heading = __( 'We received your withdrawal', 'conformkit' );
 		$intro   = '<p>' . esc_html(
@@ -616,6 +779,46 @@ class ConformKit_Withdrawal {
 	}
 
 	/**
+	 * ACSD - Same emails without WooCommerce: wp_mail, HTML.
+	 *
+	 * @param array<mixed> $row  Saved statement.
+	 * @param string       $body Statement table.
+	 * @return void
+	 */
+	protected static function notify_plain( $row, $body ) {
+		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
+		$intro   = '<p>' . esc_html(
+			sprintf(
+				/* translators: %s: date and time */
+				__( 'We received your withdrawal statement on %s. Its content is below.', 'conformkit' ),
+				self::format_time( $row['submitted_at'] )
+			)
+		) . '</p>';
+		wp_mail(
+			$row['email'],
+			sprintf(
+				/* translators: %s: contract reference */
+				__( 'Withdrawal received – %s', 'conformkit' ),
+				$row['order_number']
+			),
+			'<h2>' . esc_html__( 'We received your withdrawal', 'conformkit' ) . '</h2>' . $intro . $body,
+			$headers
+		);
+		$admin = ConformKit_Shop_Settings::get( 'withdrawal_notify' );
+		$admin = is_email( $admin ) ? $admin : get_option( 'admin_email' );
+		wp_mail(
+			$admin,
+			sprintf(
+				/* translators: %s: contract reference */
+				__( 'New withdrawal – %s', 'conformkit' ),
+				$row['order_number']
+			),
+			'<h2>' . esc_html__( 'New withdrawal', 'conformkit' ) . '</h2>' . $body,
+			$headers
+		);
+	}
+
+	/**
 	 * ACSD - Declarația, după modelul din anexa I(B) la Directiva 2011/83/UE.
 	 *
 	 * @param WC_Order $order Comanda.
@@ -625,14 +828,23 @@ class ConformKit_Withdrawal {
 	public static function statement_html( $order, $row ) {
 		$html = '<table class="conformkit-statement" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">';
 		$date = get_option( 'date_format' );
-		$rows = array(
-			__( 'To', 'conformkit' )           => ConformKit_Model_Form::trader_line(),
-			__( 'Statement', 'conformkit' )    => __( 'I hereby give notice that I withdraw from my contract of sale of the following goods:', 'conformkit' ),
-			__( 'Goods', 'conformkit' )        => $row['items'],
-			__( 'Order number', 'conformkit' ) => $order->get_order_number(),
-			__( 'Ordered on', 'conformkit' )   => $order->get_date_created() ? wp_date( $date, $order->get_date_created()->getTimestamp() ) : '',
-		);
-		if ( $order->get_date_completed() ) {
+		if ( ! $order ) {
+			$rows = array(
+				__( 'To', 'conformkit' )                 => ConformKit_Model_Form::trader_line(),
+				__( 'Statement', 'conformkit' )          => __( 'I hereby give notice that I withdraw from my contract for the following goods or services:', 'conformkit' ),
+				__( 'Goods or services', 'conformkit' )  => $row['items'],
+				__( 'Contract reference', 'conformkit' ) => isset( $row['order_number'] ) ? $row['order_number'] : '',
+			);
+		} else {
+			$rows = array(
+				__( 'To', 'conformkit' )           => ConformKit_Model_Form::trader_line(),
+				__( 'Statement', 'conformkit' )    => __( 'I hereby give notice that I withdraw from my contract of sale of the following goods:', 'conformkit' ),
+				__( 'Goods', 'conformkit' )        => $row['items'],
+				__( 'Order number', 'conformkit' ) => $order->get_order_number(),
+				__( 'Ordered on', 'conformkit' )   => $order->get_date_created() ? wp_date( $date, $order->get_date_created()->getTimestamp() ) : '',
+			);
+		}
+		if ( $order && $order->get_date_completed() ) {
 			$rows[ __( 'Received on', 'conformkit' ) ] = wp_date( $date, $order->get_date_completed()->getTimestamp() );
 		}
 		$rows[ __( 'Name of consumer', 'conformkit' ) ] = $row['customer_name'];
@@ -701,7 +913,7 @@ class ConformKit_Withdrawal {
 		// ACSD - Din link (email sau Contul meu): comanda și cheia vin în URL.
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		$key = isset( $input['key'] ) ? $input['key'] : ( isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '' );
-		if ( empty( $input ) && isset( $_GET['order'] ) ) {
+		if ( empty( $input ) && isset( $_GET['order'] ) && self::woo() ) {
 			$order = wc_get_order( absint( $_GET['order'] ) );
 			if ( self::is_eligible( $order ) && '' !== $key && hash_equals( $order->get_order_key(), $key ) ) {
 				$input = array(
@@ -734,26 +946,34 @@ class ConformKit_Withdrawal {
 			<p><?php esc_html_e( 'Fill in the form to withdraw from your contract. On the next screen you will confirm the withdrawal.', 'conformkit' ); ?></p>
 			<p class="conformkit-field">
 				<label for="conformkit_name"><?php esc_html_e( 'Your name', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
-				<input type="text" id="conformkit_name" name="conformkit_name" value="<?php echo esc_attr( $val( 'name' ) ); ?>" autocomplete="name" required>
+				<input type="text" id="conformkit_name" name="conformkit_name" value="<?php echo esc_attr( $val( 'name' ) ); ?>" autocomplete="name" maxlength="100" required>
+			</p>
+			<?php $woo = self::woo(); ?>
+			<p class="conformkit-field">
+				<label for="conformkit_order"><?php echo $woo ? esc_html__( 'Order number', 'conformkit' ) : esc_html__( 'Contract, booking or invoice reference', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<input type="text" id="conformkit_order" name="conformkit_order" maxlength="64" value="<?php echo esc_attr( $val( 'number' ) ); ?>"<?php echo $woo ? ' inputmode="numeric"' : ''; ?> required>
 			</p>
 			<p class="conformkit-field">
-				<label for="conformkit_order"><?php esc_html_e( 'Order number', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
-				<input type="text" id="conformkit_order" name="conformkit_order" value="<?php echo esc_attr( $val( 'number' ) ); ?>" inputmode="numeric" required>
-			</p>
-			<p class="conformkit-field">
-				<label for="conformkit_email"><?php esc_html_e( 'Email address used for the order', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<label for="conformkit_email"><?php echo $woo ? esc_html__( 'Email address used for the order', 'conformkit' ) : esc_html__( 'Your email address', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
 				<input type="email" id="conformkit_email" name="conformkit_email" value="<?php echo esc_attr( $val( 'email' ) ); ?>" autocomplete="email" required>
-				<span class="conformkit-help"><?php esc_html_e( 'The confirmation is sent to the email address of the order.', 'conformkit' ); ?></span>
+				<span class="conformkit-help"><?php echo $woo ? esc_html__( 'The confirmation is sent to the email address of the order.', 'conformkit' ) : esc_html__( 'The confirmation is sent to this address.', 'conformkit' ); ?></span>
 			</p>
 			<p class="conformkit-field">
 				<label for="conformkit_address"><?php esc_html_e( 'Your address', 'conformkit' ); ?></label>
-				<input type="text" id="conformkit_address" name="conformkit_address" value="<?php echo esc_attr( $val( 'address' ) ); ?>" autocomplete="street-address">
+				<input type="text" id="conformkit_address" name="conformkit_address" value="<?php echo esc_attr( $val( 'address' ) ); ?>" autocomplete="street-address" maxlength="300">
 			</p>
+			<?php if ( $woo ) : ?>
 			<p class="conformkit-field">
 				<label for="conformkit_items"><?php esc_html_e( 'Products, if you withdraw only for some of them', 'conformkit' ); ?></label>
-				<textarea id="conformkit_items" name="conformkit_items" rows="3"><?php echo esc_textarea( $val( 'items' ) ); ?></textarea>
+				<textarea id="conformkit_items" name="conformkit_items" rows="3" maxlength="2000"><?php echo esc_textarea( $val( 'items' ) ); ?></textarea>
 				<span class="conformkit-help"><?php esc_html_e( 'Leave empty to withdraw for the whole order.', 'conformkit' ); ?></span>
 			</p>
+			<?php else : ?>
+			<p class="conformkit-field">
+				<label for="conformkit_items"><?php esc_html_e( 'What you withdraw from (service or products, and when you ordered them)', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
+				<textarea id="conformkit_items" name="conformkit_items" rows="3" maxlength="2000" required><?php echo esc_textarea( $val( 'items' ) ); ?></textarea>
+			</p>
+			<?php endif; ?>
 			<p class="conformkit-hp" aria-hidden="true">
 				<label for="conformkit_website">Website</label>
 				<input type="text" id="conformkit_website" name="conformkit_website" value="" tabindex="-1" autocomplete="off">
@@ -778,9 +998,10 @@ class ConformKit_Withdrawal {
 		$input = $state['input'];
 		$row   = array(
 			'customer_name' => $input['name'],
-			'email'         => $order->get_billing_email(),
+			'email'         => $order ? $order->get_billing_email() : $input['email'],
 			'address'       => $input['address'],
-			'items'         => '' !== $input['items'] ? $input['items'] : self::items_text( $order ),
+			'items'         => '' !== $input['items'] || ! $order ? $input['items'] : self::items_text( $order ),
+			'order_number'  => $input['number'],
 		);
 		?>
 		<form method="post" class="conformkit-form conformkit-confirm">

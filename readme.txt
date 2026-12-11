@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.3
+Stable tag: 0.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,45 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.6.4 =
+* Security: without WooCommerce, the withdrawal form now limits confirmation emails (3 per recipient per day, 20 per site per hour; filters conformkit_withdrawal_mail_per_day / conformkit_withdrawal_site_per_hour) and caps field lengths (name 100, reference 64, items 2000, address 300).
+* The custom withdrawal button text is cleaned on every save and when shown.
+* Coding standards: Elementor widget file renamed after its class; alignment fixes.
+
+= 0.6.3 =
+* The SAL pictogram is shown in an exact 250 x 50 box (Order ANPC 270/2026), scaled down on narrow screens.
+* Settings switches have enough contrast (WCAG 1.4.11): grey when off, blue when on.
+
+= 0.6.2 =
+* No duplicates: when the SAL pictogram, the mediator details or the withdrawal link are already placed on a page (shortcode, Elementor widget or block), the automatic footer does not add them again.
+
+= 0.6.1 =
+* Romanian translation included (ro_RO), for all plugin texts (form, emails, settings).
+* Forms have a clean default look that works with any theme: dark grey fields with rounded corners (4 px) and a black button with white text. Elementor and ConformKit Pro styles still override it.
+* Romanian sites: the withdrawal button and link now read "Retragere din contract" by default (a clear wording accepted by OUG 34/2014 art. 11^1).
+* New setting "Button and link text": your own clear wording for the withdrawal button and link; empty uses the default.
+* The withdrawal and claim forms have 24 px of space above them.
+* The withdrawal link has no padding of its own, so it fits any footer; the automatic footer bar keeps its spacing.
+
+= 0.6.0 =
+* The withdrawal button, the model withdrawal form and the company details now work without WooCommerce too (services, bookings, any website). Without WooCommerce the customer enters the contract reference and what they withdraw from; the statement is saved first, then emailed to the customer and to you. The lowest-price, GARAN, product page, checkout and defect claim modules still need WooCommerce.
+* New: [conformkit_withdrawal_link] shortcode and, with Elementor, a "Withdrawal link" widget, to place "Withdraw from contract here" in a footer you build yourself.
+
+= 0.5.7 =
+* Settings: the WooCommerce checkout and product page options show only when WooCommerce is active.
+
+= 0.5.6 =
+* Romania, ANPC SAL pictogram: ConformKit now includes the pictogram (SVG, 250 x 50), so there is nothing to download or choose. One switch on the ConformKit page shows it in the footer, linked to https://reclamatiisal.anpc.ro; the [conformkit_anpc_sal] shortcode places it anywhere.
+* France, consumer mediator: one switch turns it on (details, shortcode); a second switch inside shows it in the footer.
+* Settings: on/off choices are now switches. On the ConformKit page and on ConformKit > Shop, a setting's options and notes show only while its switch is on.
+
+= 0.5.5 =
+* The close button of the GARAN side panel keeps its own look when the theme styles buttons.
+
+= 0.5.4 =
+* GARAN nested display: the strip now opens the full label in a side panel instead of expanding in place, so the page content does not move.
+* Checkout reminder now sits above the terms text ("By proceeding with your purchase..."), on the block and the classic checkout.
 
 = 0.5.3 =
 * Hardening: claims created by extensions (ConformKit_Claim::create) are cleaned the same way as the claim form.

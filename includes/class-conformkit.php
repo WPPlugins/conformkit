@@ -9,8 +9,18 @@ defined( 'ABSPATH' ) || exit;
 
 class ConformKit {
 
+	/**
+	 * ACSD - Bundled translations (languages/), used until translate.wordpress.org has them; its packs win.
+	 *
+	 * @return void
+	 */
+	public static function load_textdomain() {
+		load_plugin_textdomain( 'conformkit', false, dirname( plugin_basename( CONFORMKIT_FILE ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Strings newer than the wp.org release.
+	}
+
 	public function __construct() {
 		self::maybe_defaults();
+		add_action( 'init', array( __CLASS__, 'load_textdomain' ), 1 );
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
 
 		add_action( 'admin_menu', array( 'ConformKit_Settings', 'menu' ) );
@@ -30,7 +40,8 @@ class ConformKit {
 		// când WordPress tipărește scripturile din subsol.
 		add_action( 'wp_footer', array( 'ConformKit_Notice', 'dialog' ), 15 );
 
-		// ACSD - Checkout clasic: un singur hook, ca să nu apară de două ori.
+		// ACSD - Checkout clasic: deasupra textului cu termenii; fără termeni, înainte de buton. Garda din checkout_notice() îl scrie o dată.
+		add_action( 'woocommerce_checkout_before_terms_and_conditions', array( 'ConformKit_Notice', 'checkout_notice' ) );
 		add_action( 'woocommerce_review_order_before_submit', array( 'ConformKit_Notice', 'checkout_notice' ) );
 
 		// ACSD - Pe pagina produsului, doar dacă plasarea e pornită.
@@ -56,7 +67,12 @@ class ConformKit {
 
 		ob_start();
 		ConformKit_Notice::checkout_notice();
-		return $content . ob_get_clean();
+		$notice = ob_get_clean();
+		if ( '' !== $notice ) {
+			// ACSD - Blocul e randat de React: scriptul mută linkul deasupra textului cu termenii.
+			wp_enqueue_script( 'conformkit-checkout', CONFORMKIT_URL . 'assets/js/conformkit-checkout.js', array(), CONFORMKIT_VERSION, true );
+		}
+		return $content . $notice;
 	}
 
 	/**
@@ -96,7 +112,6 @@ class ConformKit {
 			'conformkit_custom_url'      => '',
 			// ACSD - Read in wp_footer: must exist (autoload) so a missing option costs no query.
 			'conformkit_anpc_sal'        => 'off',
-			'conformkit_anpc_sal_src'    => '',
 			'conformkit_mediator'        => ConformKit_Mediator::defaults(),
 		);
 		foreach ( $defaults as $key => $value ) {

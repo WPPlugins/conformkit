@@ -22,13 +22,16 @@ class ConformKit_Shop_Settings {
 		add_action( 'admin_notices', array( __CLASS__, 'setup_notice' ) );
 		add_action( 'admin_post_conformkit_create_page', array( __CLASS__, 'create_page' ) );
 		add_filter( 'option_page_capability_' . self::GROUP, array( __CLASS__, 'cap' ) );
+		// ACSD - Clean on every save, also from WP-CLI or code (register() runs only in admin).
+		add_filter( 'sanitize_option_conformkit_withdrawal_label', 'sanitize_text_field' );
 	}
 
 	/**
 	 * @return mixed
 	 */
 	public static function cap() {
-		return self::CAP;
+		// ACSD - Without WooCommerce nobody has manage_woocommerce: administrators manage it.
+		return class_exists( 'WooCommerce' ) ? self::CAP : 'manage_options';
 	}
 
 	/**
@@ -54,6 +57,7 @@ class ConformKit_Shop_Settings {
 			'withdrawal_days'    => 14,
 			'withdrawal_footer'  => 'yes',
 			'withdrawal_notify'  => '',
+			'withdrawal_label'   => '',
 			'trader_name'        => '',
 			'trader_cui'         => '',
 			'trader_regcom'      => '',
@@ -78,9 +82,9 @@ class ConformKit_Shop_Settings {
 	public static function menu() {
 		add_submenu_page(
 			'conformkit',
-			__( 'ConformKit shop', 'conformkit' ),
-			__( 'Shop', 'conformkit' ),
-			self::CAP,
+			class_exists( 'WooCommerce' ) ? __( 'ConformKit shop', 'conformkit' ) : __( 'Withdrawal and company', 'conformkit' ),
+			class_exists( 'WooCommerce' ) ? __( 'Shop', 'conformkit' ) : __( 'Withdrawal', 'conformkit' ),
+			self::cap(),
 			self::SLUG,
 			array( __CLASS__, 'page' )
 		);
@@ -90,7 +94,13 @@ class ConformKit_Shop_Settings {
 	 * @return void
 	 */
 	public static function register() {
-		foreach ( array( 'withdrawal_enabled', 'withdrawal_footer', 'prices_enabled', 'company_footer', 'garan_enabled', 'claims_enabled' ) as $key ) {
+		// ACSD - WooCommerce-only settings are registered only with WooCommerce (otherwise saving would reset them).
+		$woo  = class_exists( 'WooCommerce' );
+		$keys = array( 'withdrawal_enabled', 'withdrawal_footer', 'company_footer' );
+		if ( $woo ) {
+			$keys = array_merge( $keys, array( 'prices_enabled', 'garan_enabled', 'claims_enabled' ) );
+		}
+		foreach ( $keys as $key ) {
 			register_setting(
 				self::GROUP,
 				'conformkit_' . $key,
@@ -112,25 +122,29 @@ class ConformKit_Shop_Settings {
 			)
 		);
 
-		register_setting(
-			self::GROUP,
-			'conformkit_claims_page',
-			array(
-				'type'              => 'integer',
-				'default'           => 0,
-				'sanitize_callback' => array( __CLASS__, 'sanitize_page' ),
-			)
-		);
+		if ( $woo ) {
+			register_setting(
+				self::GROUP,
+				'conformkit_claims_page',
+				array(
+					'type'              => 'integer',
+					'default'           => 0,
+					'sanitize_callback' => array( __CLASS__, 'sanitize_page' ),
+				)
+			);
+		}
 
-		register_setting(
-			self::GROUP,
-			'conformkit_garan_display',
-			array(
-				'type'              => 'string',
-				'default'           => 'nested',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_garan_display' ),
-			)
-		);
+		if ( $woo ) {
+			register_setting(
+				self::GROUP,
+				'conformkit_garan_display',
+				array(
+					'type'              => 'string',
+					'default'           => 'nested',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_garan_display' ),
+				)
+			);
+		}
 
 		register_setting(
 			self::GROUP,
@@ -154,7 +168,7 @@ class ConformKit_Shop_Settings {
 			);
 		}
 
-		foreach ( array( 'trader_name', 'trader_phone', 'trader_cui', 'trader_regcom', 'trader_capital' ) as $key ) {
+		foreach ( array( 'trader_name', 'trader_phone', 'trader_cui', 'trader_regcom', 'trader_capital', 'withdrawal_label' ) as $key ) {
 			register_setting(
 				self::GROUP,
 				'conformkit_' . $key,
@@ -178,15 +192,17 @@ class ConformKit_Shop_Settings {
 			);
 		}
 
-		register_setting(
-			self::GROUP,
-			'conformkit_prices_fallback',
-			array(
-				'type'              => 'string',
-				'default'           => 'hide',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_fallback' ),
-			)
-		);
+		if ( $woo ) {
+			register_setting(
+				self::GROUP,
+				'conformkit_prices_fallback',
+				array(
+					'type'              => 'string',
+					'default'           => 'hide',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_fallback' ),
+				)
+			);
+		}
 	}
 
 	/**
@@ -282,7 +298,10 @@ class ConformKit_Shop_Settings {
 			<code>[<?php echo esc_html( ConformKit_Withdrawal::SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the online withdrawal form', 'conformkit' ); ?><br>
 			<code>[<?php echo esc_html( ConformKit_Model_Form::SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the model withdrawal form, printable and as PDF', 'conformkit' ); ?><br>
 			<code>[<?php echo esc_html( ConformKit_Company::SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the company details', 'conformkit' ); ?><br>
-			<code>[<?php echo esc_html( ConformKit_Claim::SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the defect claim form', 'conformkit' ); ?>
+			<code>[<?php echo esc_html( ConformKit_Withdrawal::LINK_SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the "Withdraw from contract here" link, for a footer you build yourself', 'conformkit' ); ?><?php echo did_action( 'elementor/loaded' ) ? ' ' . esc_html__( '(in Elementor: the "Withdrawal link" widget, ConformKit group)', 'conformkit' ) : ''; ?>
+			<?php if ( class_exists( 'ConformKit_Claim' ) ) : ?>
+				<br><code>[<?php echo esc_html( ConformKit_Claim::SHORTCODE ); ?>]</code> &ndash; <?php esc_html_e( 'the defect claim form', 'conformkit' ); ?>
+			<?php endif; ?>
 		</p>
 		<?php
 	}
@@ -293,7 +312,7 @@ class ConformKit_Shop_Settings {
 	 * @return void
 	 */
 	public static function setup_notice() {
-		if ( ! current_user_can( self::CAP ) || 'yes' !== self::get( 'withdrawal_enabled' ) || self::page_id() ) {
+		if ( ! current_user_can( self::cap() ) || 'yes' !== self::get( 'withdrawal_enabled' ) || self::page_id() ) {
 			return;
 		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -326,7 +345,7 @@ class ConformKit_Shop_Settings {
 	 * @return void
 	 */
 	public static function create_page() {
-		if ( ! current_user_can( self::CAP ) || ! current_user_can( 'publish_pages' ) ) {
+		if ( ! current_user_can( self::cap() ) || ! current_user_can( 'publish_pages' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'conformkit' ), 403 );
 		}
 		check_admin_referer( 'conformkit_create_page' );
@@ -370,7 +389,7 @@ class ConformKit_Shop_Settings {
 	 * @return void
 	 */
 	public static function page() {
-		if ( ! current_user_can( self::CAP ) ) {
+		if ( ! current_user_can( self::cap() ) ) {
 			return;
 		}
 
@@ -380,7 +399,7 @@ class ConformKit_Shop_Settings {
 		$created = isset( $_GET['conformkit_created'] ) ? absint( $_GET['conformkit_created'] ) : -1;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'ConformKit shop', 'conformkit' ); ?></h1>
+			<h1><?php echo class_exists( 'WooCommerce' ) ? esc_html__( 'ConformKit shop', 'conformkit' ) : esc_html__( 'Withdrawal and company', 'conformkit' ); ?></h1>
 			<p><?php esc_html_e( 'The merchant is responsible for the correctness and display of this information. ConformKit is not legal advice.', 'conformkit' ); ?></p>
 
 			<?php if ( 1 === $created ) : ?>
@@ -396,9 +415,9 @@ class ConformKit_Shop_Settings {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Withdrawal button', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_withdrawal_enabled" value="yes" <?php checked( 'yes', self::get( 'withdrawal_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-withdrawal-enabled" name="conformkit_withdrawal_enabled" value="yes" data-conformkit-switch <?php checked( 'yes', self::get( 'withdrawal_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-withdrawal-enabled" <?php echo 'yes' === self::get( 'withdrawal_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><label for="conformkit_withdrawal_page"><?php esc_html_e( 'Withdrawal page', 'conformkit' ); ?></label></th>
 						<td>
 							<?php
@@ -422,18 +441,25 @@ class ConformKit_Shop_Settings {
 							<?php self::shortcodes(); ?>
 						</td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-withdrawal-enabled" <?php echo 'yes' === self::get( 'withdrawal_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><?php esc_html_e( 'Footer link', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_withdrawal_footer" value="yes" <?php checked( 'yes', self::get( 'withdrawal_footer' ) ); ?>> <?php esc_html_e( 'Show "Withdraw from contract here" in the footer of every page', 'conformkit' ); ?></label></td>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-withdrawal-footer" name="conformkit_withdrawal_footer" value="yes" <?php checked( 'yes', self::get( 'withdrawal_footer' ) ); ?>> <?php esc_html_e( 'Show "Withdraw from contract here" in the footer of every page', 'conformkit' ); ?></label></td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-withdrawal-enabled" <?php echo 'yes' === self::get( 'withdrawal_enabled' ) ? '' : 'hidden'; ?>>
+						<th scope="row"><label for="conformkit_withdrawal_label"><?php esc_html_e( 'Button and link text', 'conformkit' ); ?></label></th>
+						<td>
+							<input type="text" id="conformkit_withdrawal_label" name="conformkit_withdrawal_label" value="<?php echo esc_attr( self::get( 'withdrawal_label' ) ); ?>" class="regular-text" maxlength="60" placeholder="<?php echo esc_attr( ConformKit_Official_Texts::get( 'button' ) ); ?>">
+							<p class="description"><?php esc_html_e( 'Empty uses the default wording in the language of the notice (in Romanian: "Retragere din contract"). The law accepts any other clear wording.', 'conformkit' ); ?></p>
+						</td>
+					</tr>
+					<tr data-conformkit-any="conformkit-withdrawal-enabled" <?php echo 'yes' === self::get( 'withdrawal_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><label for="conformkit_withdrawal_days"><?php esc_html_e( 'Withdrawal period (days)', 'conformkit' ); ?></label></th>
 						<td>
 							<input type="number" min="14" max="365" id="conformkit_withdrawal_days" name="conformkit_withdrawal_days" value="<?php echo esc_attr( self::get( 'withdrawal_days' ) ); ?>" class="small-text">
 							<p class="description"><?php esc_html_e( 'Counted from the date the order was completed. Requests after this period are still recorded, and marked as late.', 'conformkit' ); ?></p>
 						</td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-withdrawal-enabled" <?php echo 'yes' === self::get( 'withdrawal_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><label for="conformkit_withdrawal_notify"><?php esc_html_e( 'Notify this address', 'conformkit' ); ?></label></th>
 						<td><input type="email" id="conformkit_withdrawal_notify" name="conformkit_withdrawal_notify" value="<?php echo esc_attr( self::get( 'withdrawal_notify' ) ); ?>" class="regular-text" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>"></td>
 					</tr>
@@ -471,17 +497,18 @@ class ConformKit_Shop_Settings {
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Footer', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_company_footer" value="yes" <?php checked( 'yes', self::get( 'company_footer' ) ); ?>> <?php esc_html_e( 'Show the company details in the footer of every page', 'conformkit' ); ?></label></td>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-company-footer" name="conformkit_company_footer" value="yes" <?php checked( 'yes', self::get( 'company_footer' ) ); ?>> <?php esc_html_e( 'Show the company details in the footer of every page', 'conformkit' ); ?></label></td>
 					</tr>
 				</table>
 
+				<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 				<h2><?php esc_html_e( 'Lowest price of the last 30 days', 'conformkit' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Show next to discounts', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_prices_enabled" value="yes" <?php checked( 'yes', self::get( 'prices_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-prices-enabled" name="conformkit_prices_enabled" value="yes" data-conformkit-switch <?php checked( 'yes', self::get( 'prices_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-prices-enabled" <?php echo 'yes' === self::get( 'prices_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><?php esc_html_e( 'History shorter than 30 days', 'conformkit' ); ?></th>
 						<td>
 							<fieldset>
@@ -509,13 +536,13 @@ class ConformKit_Shop_Settings {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'GARAN label', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_garan_enabled" value="yes" <?php checked( 'yes', self::get( 'garan_enabled' ) ); ?>> <?php esc_html_e( 'Show the label on products that have one', 'conformkit' ); ?></label>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-garan-enabled" name="conformkit_garan_enabled" value="yes" data-conformkit-switch <?php checked( 'yes', self::get( 'garan_enabled' ) ); ?>> <?php esc_html_e( 'Show the label on products that have one', 'conformkit' ); ?></label>
 						<?php if ( ! ConformKit_Garan::can_render() ) : ?>
 							<p class="description" style="color:#b32d2e;"><?php esc_html_e( 'The server has no GD library with FreeType, so the label cannot be filled in. Ask your host to enable it.', 'conformkit' ); ?></p>
 						<?php endif; ?>
 						</td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-garan-enabled" <?php echo 'yes' === self::get( 'garan_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><?php esc_html_e( 'Display', 'conformkit' ); ?></th>
 						<td>
 							<fieldset>
@@ -559,9 +586,9 @@ class ConformKit_Shop_Settings {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Claim form', 'conformkit' ); ?></th>
-						<td><label><input type="checkbox" name="conformkit_claims_enabled" value="yes" <?php checked( 'yes', self::get( 'claims_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
+						<td><label><input type="checkbox" class="conformkit-switch" role="switch" id="conformkit-claims-enabled" name="conformkit_claims_enabled" value="yes" data-conformkit-switch <?php checked( 'yes', self::get( 'claims_enabled' ) ); ?>> <?php esc_html_e( 'Enabled', 'conformkit' ); ?></label></td>
 					</tr>
-					<tr>
+					<tr data-conformkit-any="conformkit-claims-enabled" <?php echo 'yes' === self::get( 'claims_enabled' ) ? '' : 'hidden'; ?>>
 						<th scope="row"><label for="conformkit_claims_page"><?php esc_html_e( 'Claim page', 'conformkit' ); ?></label></th>
 						<td>
 							<?php
@@ -587,6 +614,7 @@ class ConformKit_Shop_Settings {
 						</td>
 					</tr>
 				</table>
+				<?php endif; ?>
 
 				<?php submit_button(); ?>
 			</form>

@@ -1,7 +1,7 @@
 <?php
 /**
- * ACSD - Modulele pentru magazin (WooCommerce): retragere, model de formular,
- * firmă, Omnibus, GARAN, reclamații. Toate opționale, oprite implicit. GPSR: pluginul companion.
+ * ACSD - Retragere, model de formular și firmă (orice site); Omnibus, GARAN, reclamații (doar WooCommerce).
+ * Toate opționale, oprite implicit. GPSR: pluginul companion.
  *
  * @package ConformKit
  */
@@ -16,16 +16,19 @@ class ConformKit_Shop {
 	 * @return void
 	 */
 	public static function boot() {
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			return;
-		}
-		if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.3.0', '<' ) ) {
+		// ACSD - Withdrawal, model form and company details work on any site; the rest needs WooCommerce.
+		$woo = class_exists( 'WooCommerce' );
+		if ( $woo && defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.3.0', '<' ) ) {
 			add_action( 'admin_notices', array( __CLASS__, 'old_pro_notice' ) );
 			return;
 		}
 
-		$dir = CONFORMKIT_PATH . 'includes/';
-		foreach ( array( 'install', 'shop-settings', 'official-texts', 'withdrawal', 'model-form', 'pdf', 'company', 'withdrawal-admin', 'prices', 'garan', 'product', 'claim', 'privacy' ) as $file ) {
+		$dir   = CONFORMKIT_PATH . 'includes/';
+		$files = array( 'install', 'shop-settings', 'official-texts', 'withdrawal', 'model-form', 'pdf', 'company', 'withdrawal-admin', 'privacy' );
+		if ( $woo ) {
+			$files = array_merge( $files, array( 'prices', 'garan', 'product', 'claim' ) );
+		}
+		foreach ( $files as $file ) {
 			require_once $dir . 'class-conformkit-' . $file . '.php';
 		}
 
@@ -45,11 +48,40 @@ class ConformKit_Shop {
 		ConformKit_Model_Form::init();
 		ConformKit_Company::init();
 		ConformKit_Withdrawal_Admin::init();
-		ConformKit_Prices::init();
-		ConformKit_Garan::init();
-		ConformKit_Product::init();
-		ConformKit_Claim::init();
 		ConformKit_Privacy::init();
+		add_action( 'elementor/elements/categories_registered', array( __CLASS__, 'elementor_category' ) );
+		add_action( 'elementor/widgets/register', array( __CLASS__, 'elementor_widgets' ) );
+		if ( $woo ) {
+			ConformKit_Prices::init();
+			ConformKit_Garan::init();
+			ConformKit_Product::init();
+			ConformKit_Claim::init();
+		}
+	}
+
+	/**
+	 * ACSD - Elementor group "ConformKit" (ConformKit Pro adds to the same group).
+	 *
+	 * @param object $manager Elements_Manager.
+	 * @return void
+	 */
+	public static function elementor_category( $manager ) {
+		$manager->add_category(
+			'conformkit',
+			array(
+				'title' => 'ConformKit',
+				'icon'  => 'eicon-lock-user',
+			)
+		);
+	}
+
+	/**
+	 * @param object $widgets Widgets_Manager.
+	 * @return void
+	 */
+	public static function elementor_widgets( $widgets ) {
+		require_once CONFORMKIT_PATH . 'includes/class-conformkit-elementor-withdrawal-link.php';
+		$widgets->register( new ConformKit_Elementor_Withdrawal_Link() );
 	}
 
 	/**

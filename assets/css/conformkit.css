@@ -19,6 +19,10 @@
 	margin: .75rem 0;
 	font-size: .9em;
 }
+/* ACSD - Deasupra termenilor, pe checkout-ul pe blocuri. */
+.conformkit-checkout--terms {
+	margin: 0 0 .75rem;
+}
 /* ACSD - Icoana din footer si checkout. Mosteneste culoarea linkului. */
 .conformkit-has-icon a {
 	display: inline-flex;

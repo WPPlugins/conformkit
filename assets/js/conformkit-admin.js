@@ -20,47 +20,42 @@
 	sync();
 } )();
 
-/* ACSD - Alegerea pictogramei ANPC SAL din Media Library. */
+/* ACSD - Comutatoarele: pornit = se văd opțiunile; oprit = selectul de mod se dezactivează (se trimite "off"). */
 ( function () {
 	'use strict';
 
-	var choose  = document.getElementById( 'conformkit-anpc-choose' );
-	var clear   = document.getElementById( 'conformkit-anpc-clear' );
-	var input   = document.getElementById( 'conformkit-anpc-image' );
-	var preview = document.getElementById( 'conformkit-anpc-preview' );
-	var frame;
-	if ( ! choose || ! input || ! window.wp || ! window.wp.media ) {
-		return;
-	}
+	var switches = document.querySelectorAll( '[data-conformkit-switch]' );
 
-	function picked() {
-		var item              = frame.state().get( 'selection' ).first().toJSON();
-		input.value           = item.id;
-		preview.src           = item.url;
-		preview.style.display = '';
-		clear.hidden          = false;
-	}
-
-	function open() {
-		if ( ! frame ) {
-			frame = window.wp.media(
-				{
-					title: choose.getAttribute( 'data-title' ),
-					library: { type: 'image' },
-					multiple: false,
-				}
-			);
-			frame.on( 'select', picked );
+	function sync( sw ) {
+		var box = document.getElementById( sw.getAttribute( 'aria-controls' ) );
+		if ( ! box ) {
+			return;
 		}
-		frame.open();
+		box.hidden = ! sw.checked;
+		var off = box.querySelectorAll( '[data-conformkit-off-disable]' );
+		for ( var j = 0, m = off.length; j < m; j++ ) {
+			off[ j ].disabled = ! sw.checked;
+		}
 	}
 
-	function reset() {
-		input.value           = '';
-		preview.style.display = 'none';
-		clear.hidden          = true;
+	// ACSD - Rows shown while at least one of their switches is on.
+	function rows() {
+		var deps = document.querySelectorAll( '[data-conformkit-any]' );
+		for ( var k = 0, p = deps.length; k < p; k++ ) {
+			var ids = deps[ k ].getAttribute( 'data-conformkit-any' ).split( ' ' );
+			var on  = false;
+			for ( var q = 0; q < ids.length; q++ ) {
+				var el = document.getElementById( ids[ q ] );
+				on     = on || ( el && el.checked );
+			}
+			deps[ k ].hidden = ! on;
+		}
 	}
 
-	choose.addEventListener( 'click', open );
-	clear.addEventListener( 'click', reset );
+	for ( var i = 0, n = switches.length; i < n; i++ ) {
+		switches[ i ].addEventListener( 'change', function () {
+			sync( this );
+			rows();
+		} );
+	}
 } )();

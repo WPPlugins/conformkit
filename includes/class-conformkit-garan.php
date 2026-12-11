@@ -277,11 +277,19 @@ class ConformKit_Garan {
 			return '<div class="conformkit-garan">' . $img . '</div>';
 		}
 
-		// ACSD - <details> nativ: eticheta întreagă apare la primul clic sau atingere, fără JavaScript.
-		return '<details class="conformkit-garan conformkit-garan--nested"><summary>'
+		// ACSD - Banda deschide eticheta întreagă într-un panou lateral (<dialog> nativ), fără să împingă conținutul.
+		// Fără JavaScript linkul deschide imaginea etichetei.
+		wp_enqueue_script( 'conformkit-garan', CONFORMKIT_URL . 'assets/js/conformkit-garan.js', array(), CONFORMKIT_VERSION, true );
+		$id = wp_unique_id( 'conformkit-garan-' );
+		return '<div class="conformkit-garan conformkit-garan--nested">'
+			. '<a class="conformkit-garan__open" href="' . esc_url( $full ) . '" data-conformkit-garan="' . esc_attr( $id ) . '" aria-haspopup="dialog">'
 			. '<img src="' . esc_url( $strip ) . '" width="1030" height="163" alt="' . esc_attr( $alt ) . '" decoding="async" class="conformkit-garan__strip">'
 			. '<span class="screen-reader-text">' . esc_html__( 'Show the full GARAN label', 'conformkit' ) . '</span>'
-			. '</summary>' . $img . '</details>';
+			. '</a>'
+			. '<dialog id="' . esc_attr( $id ) . '" class="conformkit-garan-panel" aria-label="' . esc_attr__( 'GARAN label', 'conformkit' ) . '">'
+			. '<div class="conformkit-garan-panel__bar"><button type="button" class="conformkit-garan-panel__close" data-conformkit-garan-close aria-label="' . esc_attr__( 'Close', 'conformkit' ) . '">&times;</button></div>'
+			. '<img data-conformkit-garan-src="' . esc_url( $full ) . '" width="741" height="780" alt="' . esc_attr( $alt ) . '" decoding="async" class="conformkit-garan__label">'
+			. '</dialog></div>';
 	}
 
 	/**

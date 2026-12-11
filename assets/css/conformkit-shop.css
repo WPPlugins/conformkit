@@ -1,16 +1,39 @@
 /* ACSD - ConformKit: formularul de retragere, linkul din subsol, prețul anterior. */
-.conformkit-withdrawal { max-width: 640px; }
+.conformkit-withdrawal { max-width: 640px; margin-top: 24px; }
 .conformkit-form .conformkit-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 16px; }
 .conformkit-form input[type="text"],
 .conformkit-form input[type="email"],
 .conformkit-form textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+/* ACSD - Default look: dark grey fields, black button with white text, radius 4. Elementor/Pro styles override it. */
+.conformkit-form input[type="text"],
+.conformkit-form input[type="email"],
+.conformkit-form input[type="date"],
+.conformkit-form input[type="tel"],
+.conformkit-form select,
+.conformkit-form textarea { padding: 10px 12px; border: 1px solid #4a4a4a; border-radius: 4px; background: #fff; color: #1a1a1a; font: inherit; }
+.conformkit-form input:focus,
+.conformkit-form select:focus,
+.conformkit-form textarea:focus { border-color: #000; outline: 2px solid #000; outline-offset: 1px; }
+.conformkit-withdrawal .conformkit-button,
+.conformkit-form .conformkit-button,
+.conformkit-model .conformkit-button { display: inline-block; padding: 12px 24px; border: 1px solid #000; border-radius: 4px; background: #000; color: #fff; font: inherit; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.conformkit-withdrawal .conformkit-button:hover,
+.conformkit-form .conformkit-button:hover,
+.conformkit-model .conformkit-button:hover,
+.conformkit-withdrawal .conformkit-button:focus,
+.conformkit-form .conformkit-button:focus,
+.conformkit-model .conformkit-button:focus { border-color: #333; background: #333; color: #fff; }
+.conformkit-withdrawal .conformkit-button:focus-visible,
+.conformkit-form .conformkit-button:focus-visible,
+.conformkit-model .conformkit-button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.conformkit-button[hidden] { display: none !important; }
 .conformkit-help { font-size: .875em; opacity: .8; }
 .conformkit-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .conformkit-statement { margin: 0 0 16px; }
 .conformkit-statement th { width: 35%; }
 .conformkit-error { border-left: 4px solid #b32d2e; padding: 8px 12px; margin: 0 0 16px; background: rgba(179, 45, 46, .06); }
 .conformkit-success { border-left: 4px solid #00a32a; padding: 8px 12px; margin: 0 0 16px; background: rgba(0, 163, 42, .06); }
-.conformkit-withdrawal-link { text-align: center; margin: 0; padding: 8px 16px; }
+.conformkit-withdrawal-link { margin: 0; padding: 0; }
 .conformkit-prior { display: block; font-size: .8em; font-weight: 400; opacity: .85; }
 .conformkit-model { margin: 32px 0 0; padding: 24px; border: 1px solid rgba(0, 0, 0, .15); }
 .conformkit-model__lines { list-style: none; margin: 0 0 12px; padding: 0; }
@@ -28,13 +51,24 @@
 	html.conformkit-printing .conformkit-model { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
 	html.conformkit-printing .conformkit-model__actions { display: none; }
 }
-/* ACSD - Eticheta GARAN: întreagă sau imbricată (<details>), fără deformare. */
+/* ACSD - Eticheta GARAN: întreagă sau imbricată (bandă + panou lateral), fără deformare. */
 .conformkit-garan { margin: 1rem 0; max-width: 360px; }
 .conformkit-garan img { display: block; width: 100%; height: auto; }
-.conformkit-garan--nested summary { cursor: pointer; list-style: none; max-width: 280px; }
-.conformkit-garan--nested summary::-webkit-details-marker { display: none; }
-.conformkit-garan--nested[open] summary { margin: 0 0 8px; }
-.conformkit-garan--nested summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.conformkit-garan__open { display: block; max-width: 280px; cursor: pointer; }
+.conformkit-garan__open:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* ACSD - Panou lateral (offcanvas) cu eticheta intreaga; nu muta continutul paginii. */
+.conformkit-garan-panel { box-sizing: border-box; position: fixed; inset: 0 0 0 auto; margin: 0; width: min(420px, 88vw); max-width: 88vw; height: 100%; max-height: 100%; padding: 0 20px 20px; border: 0; background: #fff; color: #000; box-shadow: -8px 0 24px rgba(0, 0, 0, .2); overflow-y: auto; }
+.conformkit-garan-panel[open] { animation: conformkit-slide .2s ease-out; }
+.conformkit-garan-panel::backdrop { background: rgba(0, 0, 0, .45); }
+.conformkit-garan-panel__bar { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 10px 0; background: #fff; }
+/* ACSD - Two classes: theme and Elementor button styles must not restyle the close button. */
+.conformkit-garan-panel .conformkit-garan-panel__close,
+.conformkit-garan-panel .conformkit-garan-panel__close:hover,
+.conformkit-garan-panel .conformkit-garan-panel__close:focus { min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #000; font-size: 28px; font-weight: 400; line-height: 1; text-transform: none; cursor: pointer; }
+.conformkit-garan-panel .conformkit-garan-panel__close:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.conformkit-garan-panel img { display: block; width: 100%; height: auto; }
+@keyframes conformkit-slide { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .conformkit-garan-panel[open] { animation: none; } }
 .conformkit-gpsr dt { font-weight: 600; }
 .conformkit-gpsr dd { margin: 0 0 12px; }
 .conformkit-claim fieldset { border: 0; padding: 0; }
