@@ -454,24 +454,28 @@ class ConformKit_Claim {
 		$remedies = self::remedies();
 		$export   = wp_nonce_url( admin_url( 'admin-post.php?action=conformkit_claims_export' ), 'conformkit_claims_export' );
 		?>
-		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Claims', 'conformkit' ); ?></h1>
-			<?php if ( $total ) : ?>
-				<a href="<?php echo esc_url( $export ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'conformkit' ); ?></a>
-			<?php endif; ?>
-			<hr class="wp-header-end">
-			<table class="widefat striped">
+		<?php
+		ConformKit_Admin_UI::open(
+			self::SLUG,
+			__( 'Claims', 'conformkit' ),
+			$total ? ConformKit_Admin_UI::link_button( $export, __( 'Export CSV', 'conformkit' ) ) : '',
+			__( 'Defect claims under the legal guarantee, newest first.', 'conformkit' ),
+			__( 'Requests', 'conformkit' )
+		);
+		?>
+			<div class="ck-card ck-card--table">
+			<table class="ck-table">
 				<thead><tr>
 					<th scope="col"><?php esc_html_e( 'Submitted on', 'conformkit' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Order', 'conformkit' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Name of consumer', 'conformkit' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Customer', 'conformkit' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Product', 'conformkit' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Defect', 'conformkit' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Remedy asked for', 'conformkit' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="6"><?php esc_html_e( 'No claims yet.', 'conformkit' ); ?></td></tr>
+					<tr><td colspan="6" class="ck-empty"><?php esc_html_e( 'No claims yet.', 'conformkit' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $row ) : ?>
 					<?php $order = wc_get_order( (int) $row['order_id'] ); ?>
@@ -486,7 +490,7 @@ class ConformKit_Claim {
 else :
 	?>
 							#<?php echo esc_html( $row['order_number'] ); ?><?php endif; ?></td>
-						<td><?php echo esc_html( $row['customer_name'] ); ?><br><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></td>
+						<td><span class="ck-person"><?php echo ConformKit_Admin_UI::avatar( $row['customer_name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?><span><strong><?php echo esc_html( $row['customer_name'] ); ?></strong><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></span></span></td>
 						<td><?php echo nl2br( esc_html( $row['product'] ) ); ?></td>
 						<td><?php echo nl2br( esc_html( $row['defect'] ) ); ?></td>
 						<td><?php echo esc_html( isset( $remedies[ $row['remedy'] ] ) ? $remedies[ $row['remedy'] ] : $row['remedy'] ); ?></td>
@@ -494,6 +498,7 @@ else :
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			</div>
 			<?php
 			$pages = (int) ceil( $total / self::PER_PAGE );
 			if ( $pages > 1 ) {
@@ -508,9 +513,7 @@ else :
 					)
 				) . '</div></div>';
 			}
-			?>
-		</div>
-		<?php
+			ConformKit_Admin_UI::close();
 	}
 
 	/**

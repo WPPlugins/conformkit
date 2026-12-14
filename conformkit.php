@@ -3,7 +3,7 @@
  * Plugin Name:       ConformKit – EU Legal Guarantee Notice
  * Plugin URI:        https://andreacreative.ro/conformkit/
  * Description:       EU consumer rules for shops: the harmonised legal guarantee notice in every EU language, the GARAN durability label, the withdrawal button, the lowest price of the last 30 days and a defect claim form.
- * Version:           0.6.4
+ * Version:           0.7.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * WC requires at least: 8.0
@@ -19,13 +19,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CONFORMKIT_VERSION', '0.6.4' );
+define( 'CONFORMKIT_VERSION', '0.7.0' );
 define( 'CONFORMKIT_DB_VERSION', '1' );
 define( 'CONFORMKIT_FILE', __FILE__ );
 define( 'CONFORMKIT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CONFORMKIT_URL', plugin_dir_url( __FILE__ ) );
 
 require_once CONFORMKIT_PATH . 'includes/class-conformkit-assets.php';
+require_once CONFORMKIT_PATH . 'includes/class-conformkit-admin-ui.php';
 require_once CONFORMKIT_PATH . 'includes/class-conformkit-settings.php';
 require_once CONFORMKIT_PATH . 'includes/class-conformkit-notice.php';
 require_once CONFORMKIT_PATH . 'includes/class-conformkit.php';

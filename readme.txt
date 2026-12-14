@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.4
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,15 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.7.0 =
+* New admin design: one header with the notice status, tabs for every ConformKit screen, settings in cards.
+* Settings: live preview of each link, copy buttons for the shortcodes, a dot on tabs with unsaved changes.
+* Shop, Withdrawals and Claims use the same look. No setting or stored value changed.
+
+= 0.6.5 =
+* Mediator settings: the "Show in the footer" choice is kept when the mediator switch is turned off and comes back when it is turned on again.
+* Block checkout: the legal guarantee reminder is moved above the terms at most once per screen refresh, so changing the payment method stays smooth.
 
 = 0.6.4 =
 * Security: without WooCommerce, the withdrawal form now limits confirmation emails (3 per recipient per day, 20 per site per hour; filters conformkit_withdrawal_mail_per_day / conformkit_withdrawal_site_per_hour) and caps field lengths (name 100, reference 64, items 2000, address 300).

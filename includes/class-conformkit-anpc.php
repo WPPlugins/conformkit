@@ -103,41 +103,43 @@ class ConformKit_Anpc {
 	 * @return void
 	 */
 	public static function row() {
+		$on = 'footer' === get_option( self::MODE, 'off' );
 		?>
-		<tr>
-			<th scope="row"><?php esc_html_e( 'Romania: ANPC SAL pictogram', 'conformkit' ); ?></th>
-			<td>
-				<label for="conformkit_anpc_sal">
-					<input type="checkbox" class="conformkit-switch" role="switch" data-conformkit-switch aria-controls="conformkit-anpc-options" name="<?php echo esc_attr( self::MODE ); ?>" id="conformkit_anpc_sal" value="footer" <?php checked( get_option( self::MODE, 'off' ), 'footer' ); ?>>
-					<?php esc_html_e( 'Show the SAL pictogram in the footer', 'conformkit' ); ?>
-				</label>
-				<div id="conformkit-anpc-options" class="conformkit-switch-options" <?php echo 'footer' === get_option( self::MODE, 'off' ) ? '' : 'hidden'; ?>>
-					<p><img src="<?php echo esc_url( self::src() ); ?>" width="250" height="50" alt="" style="width:250px;max-width:100%;height:auto;aspect-ratio:5/1;object-fit:contain;"></p>
-					<p class="description">
-						<?php esc_html_e( 'For shops selling to consumers in Romania. Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. ConformKit includes the pictogram and adds the link.', 'conformkit' ); ?>
-					</p>
-					<p class="description">
-						<?php
-						/* translators: %s: shortcode */
-						printf( esc_html__( 'To place it yourself (for example in an Elementor footer), use %s.', 'conformkit' ), '<code>[conformkit_anpc_sal]</code>' );
-						?>
-					</p>
-					<p class="description">
-						<?php
-						if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
-							esc_html_e( 'In Elementor, use the widget "ANPC SAL pictogram (Romania)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
-						} else {
-							printf(
-								/* translators: %s: "ConformKit Pro" as a link */
-								esc_html__( '%s adds an Elementor widget and a block for the pictogram.', 'conformkit' ),
-								'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
-							);
-						}
-						?>
-					</p>
+		<div class="ck-card">
+			<div class="ck-card__top">
+				<div class="ck-stack">
+					<h3><span class="ck-flag ck-flag--ro" aria-hidden="true"><i></i><i></i><i></i></span><?php esc_html_e( 'Romania: ANPC SAL pictogram', 'conformkit' ); ?></h3>
+					<p class="ck-muted"><?php esc_html_e( 'For shops selling to consumers in Romania. Order ANPC 270/2026.', 'conformkit' ); ?></p>
 				</div>
-			</td>
-		</tr>
+				<img src="<?php echo esc_url( self::src() ); ?>" width="250" height="50" alt="">
+			</div>
+			<label class="ck-toggle" for="conformkit_anpc_sal">
+				<input type="checkbox" class="conformkit-switch" role="switch" data-conformkit-switch aria-controls="conformkit-anpc-options" name="<?php echo esc_attr( self::MODE ); ?>" id="conformkit_anpc_sal" value="footer" <?php checked( $on ); ?>>
+				<?php esc_html_e( 'Show the SAL pictogram in the footer', 'conformkit' ); ?>
+			</label>
+			<div id="conformkit-anpc-options" class="conformkit-switch-options ck-stack" <?php echo $on ? '' : 'hidden'; ?>>
+				<?php ConformKit_Admin_UI::copy_box( '[conformkit_anpc_sal]' ); ?>
+				<div class="ck-alert" role="note">
+					<?php ConformKit_Admin_UI::e_icon( 'info' ); ?>
+					<div>
+						<p><?php esc_html_e( 'Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. ConformKit includes the pictogram and adds the link. Use the shortcode to place it yourself, for example in an Elementor footer.', 'conformkit' ); ?></p>
+						<p class="ck-muted">
+							<?php
+							if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
+								esc_html_e( 'In Elementor, use the widget "ANPC SAL pictogram (Romania)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
+							} else {
+								printf(
+									/* translators: %s: "ConformKit Pro" as a link */
+									esc_html__( '%s adds an Elementor widget and a block for the pictogram.', 'conformkit' ),
+									'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
+								);
+							}
+							?>
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
 		<?php
 	}
 }

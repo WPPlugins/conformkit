@@ -13,17 +13,17 @@ class ConformKit_Settings {
 	const GROUP = 'conformkit_settings';
 
 	/**
-	 * ACSD - Meniul din admin.
-	 */
-	/**
 	 * ACSD - Scriptul ecranului de setari, doar pe ecranul nostru.
 	 *
 	 * @param string $hook Ecranul curent.
 	 *
 	 * @return void
 	 */
-	public static function enqueue( $hook ) {
-		if ( ! in_array( $hook, array( 'toplevel_page_conformkit', 'conformkit_page_conformkit-shop' ), true ) ) {
+	public static function enqueue( $hook ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Hook argument; the page slug decides.
+		// ACSD - Every ConformKit screen (free and Pro) shares the admin shell; the hook name changes with a white-label menu, the slug does not.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks the screen.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( 'conformkit' !== $page && 0 !== strpos( $page, 'conformkit-' ) ) {
 			return;
 		}
 
@@ -34,19 +34,15 @@ class ConformKit_Settings {
 			CONFORMKIT_VERSION,
 			true
 		);
-
-		// ACSD - iOS-style switch for on/off settings (input.conformkit-switch).
-		wp_register_style( 'conformkit-admin', false, array(), CONFORMKIT_VERSION );
-		wp_enqueue_style( 'conformkit-admin' );
-		wp_add_inline_style(
+		wp_localize_script(
 			'conformkit-admin',
-			'input[type=checkbox].conformkit-switch{-webkit-appearance:none;appearance:none;position:relative;width:52px;height:28px;margin:0 8px 0 0;border:0;border-radius:14px;background:#757575;box-shadow:inset 0 1px 3px rgba(0,0,0,.15);cursor:pointer;vertical-align:middle;transition:background .2s}'
-			. 'input[type=checkbox].conformkit-switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;margin:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}'
-			. 'input[type=checkbox].conformkit-switch:checked{background:#2271b1}'
-			. 'input[type=checkbox].conformkit-switch:checked::before{content:"";transform:translateX(24px)}'
-			. 'input[type=checkbox].conformkit-switch:focus-visible{outline:2px solid #2271b1;outline-offset:2px}'
-			. '@media (prefers-reduced-motion:reduce){input[type=checkbox].conformkit-switch,input[type=checkbox].conformkit-switch::before{transition:none}}'
+			'conformkitAdmin',
+			array(
+				'copied' => __( 'Copied', 'conformkit' ),
+				'copy'   => __( 'Copy', 'conformkit' ),
+			)
 		);
+		wp_enqueue_style( 'conformkit-admin', CONFORMKIT_URL . 'assets/css/conformkit-admin.css', array(), CONFORMKIT_VERSION );
 	}
 
 	/**
@@ -271,12 +267,11 @@ class ConformKit_Settings {
 	}
 
 	/**
-	 * ACSD - Selectorul de mod pentru o plasare.
+	 * ACSD - Click action select for a placement.
 	 *
-	 * @param string $option Numele opțiunii.
-	 *
+	 * @param string $option   Option name.
+	 * @param string $fallback Default.
 	 * @return void
-	 * @param string $fallback Valoarea.
 	 */
 	private static function action_select( $option, $fallback ) {
 		$current = ConformKit_Notice::action( $option, $fallback );
@@ -296,18 +291,20 @@ class ConformKit_Settings {
 	}
 
 	/**
-	 * ACSD - On/off switch for a placement; when on, the display and click options show.
+	 * ACSD - One placement row: switch, icon, label, look + click selects, live preview, note.
 	 * Off: the mode select is disabled, so only the hidden "off" is sent.
 	 *
 	 * @param string $option          Mode option.
 	 * @param string $fallback        Default mode.
 	 * @param string $action          Action option.
 	 * @param string $action_fallback Default action.
-	 * @param string $label           Accessible name of the switch.
-	 * @param string $after           Extra HTML inside the options (already escaped).
+	 * @param string $label           Row label.
+	 * @param string $icon            Icon name.
+	 * @param string $link_text       Text of the link on the site (for the preview).
+	 * @param string $note            Note under the row (plain text).
 	 * @return void
 	 */
-	private static function placement( $option, $fallback, $action, $action_fallback, $label, $after = '' ) {
+	private static function placement( $option, $fallback, $action, $action_fallback, $label, $icon, $link_text, $note = '' ) {
 		$current = ConformKit_Notice::display_mode( $option, $fallback );
 		$on      = 'off' !== $current;
 		$box     = $option . '-options';
@@ -317,26 +314,37 @@ class ConformKit_Settings {
 			'icon'      => __( 'Icon only', 'conformkit' ),
 		);
 		?>
-		<p>
-			<input type="checkbox" class="conformkit-switch" role="switch" id="<?php echo esc_attr( $option . '-switch' ); ?>" data-conformkit-switch aria-controls="<?php echo esc_attr( $box ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php checked( $on ); ?>>
-		</p>
-		<input type="hidden" name="<?php echo esc_attr( $option ); ?>" value="off">
-		<div id="<?php echo esc_attr( $box ); ?>" class="conformkit-switch-options" <?php echo $on ? '' : 'hidden'; ?>>
-			<select name="<?php echo esc_attr( $option ); ?>" aria-label="<?php esc_attr_e( 'How it looks', 'conformkit' ); ?>" data-conformkit-off-disable <?php disabled( ! $on ); ?>>
-				<?php foreach ( $labels as $value => $text ) : ?>
-					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>>
-						<?php echo esc_html( $text ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-			<?php self::action_select( $action, $action_fallback ); ?>
-			<?php echo $after; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller. ?>
+		<div class="ck-row">
+			<input type="checkbox" class="conformkit-switch" role="switch" id="<?php echo esc_attr( $option . '-switch' ); ?>" data-conformkit-switch aria-controls="<?php echo esc_attr( $box ); ?>" <?php checked( $on ); ?>>
+			<div class="ck-row__main">
+				<label class="ck-row__head" for="<?php echo esc_attr( $option . '-switch' ); ?>"><?php ConformKit_Admin_UI::e_icon( $icon ); ?><?php echo esc_html( $label ); ?></label>
+				<input type="hidden" name="<?php echo esc_attr( $option ); ?>" value="off">
+				<div id="<?php echo esc_attr( $box ); ?>" class="ck-opts" <?php echo $on ? '' : 'hidden'; ?>>
+					<div class="ck-selects">
+						<select name="<?php echo esc_attr( $option ); ?>" aria-label="<?php esc_attr_e( 'How it looks', 'conformkit' ); ?>" data-conformkit-off-disable data-ck-mode="<?php echo esc_attr( $option ); ?>" <?php disabled( ! $on ); ?>>
+							<?php foreach ( $labels as $value => $text ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $on ? $current : 'text', $value ); ?>>
+									<?php echo esc_html( $text ); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+						<?php self::action_select( $action, $action_fallback ); ?>
+					</div>
+					<div><span class="ck-preview" data-ck-preview="<?php echo esc_attr( $option ); ?>" data-mode="<?php echo esc_attr( $on ? $current : 'text' ); ?>">
+						<?php esc_html_e( 'Preview:', 'conformkit' ); ?>
+						<span class="ck-preview__link"><?php echo ConformKit_Notice::icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><span class="ck-preview__text"><?php echo esc_html( $link_text ); ?></span></span>
+					</span></div>
+					<?php if ( '' !== $note ) : ?>
+						<p class="ck-note"><?php echo esc_html( $note ); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
 		</div>
 		<?php
 	}
 
 	/**
-	 * ACSD - Ecranul de setări.
+	 * ACSD - Settings screen: header, tabs, one form with three panels, Advanced outside the form.
 	 *
 	 * @return void
 	 */
@@ -346,159 +354,194 @@ class ConformKit_Settings {
 		}
 
 		$installed = ConformKit_Assets::installed();
-		$available = ConformKit_Assets::available_languages();
 		$missing   = ConformKit_Assets::missing_languages();
 		$page_id   = (int) get_option( 'conformkit_page_id', 0 );
-
-		// ACSD - Site într-o limbă din afara UE: anunțul iese în engleză, o spunem ca atare.
-		$shown = ConformKit_Assets::site_languages();
-		if ( ! $shown ) {
-			$shown = array( ConformKit_Assets::served_language( ConformKit_Assets::FALLBACK ) );
-		}
+		$tab       = ConformKit_Admin_UI::current_tab();
+		$woo       = class_exists( 'WooCommerce' );
+		$target    = get_option( 'conformkit_link_target', 'page' );
+		// ACSD - "Where the link points" only matters while at least one placement is on.
+		$any_on = 'off' !== ConformKit_Notice::display_mode( 'conformkit_footer_link', 'text' ) || ( $woo && ( 'off' !== ConformKit_Notice::display_mode( 'conformkit_checkout', 'text' ) || 'off' !== ConformKit_Notice::display_mode( 'conformkit_product', 'off' ) ) );
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'ConformKit', 'conformkit' ); ?></h1>
+		<div class="wrap ck-admin">
+			<?php ConformKit_Admin_UI::header( 'conformkit', 'advanced' === $tab ? '' : ConformKit_Admin_UI::save_button( 'conformkit-settings-form' ) ); ?>
+			<div class="ck-body">
+				<hr class="wp-header-end">
+				<?php settings_errors(); ?>
+				<?php if ( ! $installed ) : ?>
+					<div class="notice notice-error">
+						<p><strong><?php esc_html_e( 'The official Commission files are missing.', 'conformkit' ); ?></strong></p>
+						<p><?php esc_html_e( 'Place them as assets/notices/<language>/notice.jpg before the notice can be displayed. ConformKit never draws its own version of the notice.', 'conformkit' ); ?></p>
+					</div>
+				<?php elseif ( $missing ) : ?>
+					<div class="notice notice-error"><p><?php echo esc_html( self::fallback_message( $missing ) ); ?></p></div>
+				<?php endif; ?>
 
-			<?php if ( ! $installed ) : ?>
-				<div class="notice notice-error">
-					<p><strong><?php esc_html_e( 'The official Commission files are missing.', 'conformkit' ); ?></strong></p>
-					<p><?php esc_html_e( 'Place them as assets/notices/<language>/notice.jpg before the notice can be displayed. ConformKit never draws its own version of the notice.', 'conformkit' ); ?></p>
-				</div>
-			<?php elseif ( $missing ) : ?>
-				<div class="notice notice-error">
-					<p><?php echo esc_html( self::fallback_message( $missing ) ); ?></p>
-				</div>
-			<?php else : ?>
-				<div class="notice notice-success">
-					<p>
-						<?php
-						printf(
-							/* translators: %1$d: number of languages, %2$s: the site's languages, e.g. "Français (FR), Nederlands (NL)" */
-							esc_html__( 'Official files installed for %1$d languages. This site currently shows: %2$s.', 'conformkit' ),
-							count( $available ),
-							esc_html( implode( ', ', array_map( array( 'ConformKit_Assets', 'language_name' ), $shown ) ) )
-						);
-						?>
-					</p>
-				</div>
-			<?php endif; ?>
+				<form action="options.php" method="post" id="conformkit-settings-form">
+					<?php settings_fields( self::GROUP ); ?>
 
-			<form action="options.php" method="post">
-				<?php settings_fields( self::GROUP ); ?>
+					<section class="ck-panel" id="ck-panel-general" data-ck-panel="general" <?php echo 'general' === $tab ? '' : 'hidden'; ?>>
+						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'General', 'conformkit' ), __( 'The official EU notice on the legal guarantee of conformity, shown on your site in the right language.', 'conformkit' ) ); ?>
+						<div class="ck-grid">
+							<div class="ck-card">
+								<div class="ck-head-row"><?php echo ConformKit_Admin_UI::tile( 'file' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><h3><?php esc_html_e( 'Notice page', 'conformkit' ); ?></h3></div>
+								<p class="ck-muted"><?php esc_html_e( 'ConformKit created this page on activation. It shows the official notice in the language of the site.', 'conformkit' ); ?></p>
+								<dl class="ck-facts">
+									<div>
+										<dt class="ck-sub"><?php esc_html_e( 'Page', 'conformkit' ); ?></dt>
+										<dd>
+											<?php if ( $page_id && get_post( $page_id ) ) : ?>
+												<a href="<?php echo esc_url( get_permalink( $page_id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( get_the_title( $page_id ) ); ?></a>
+											<?php else : ?>
+												<?php esc_html_e( 'Not created yet', 'conformkit' ); ?>
+											<?php endif; ?>
+										</dd>
+									</div>
+									<div>
+										<dt class="ck-sub"><?php esc_html_e( 'Status', 'conformkit' ); ?></dt>
+										<dd>
+											<?php if ( $page_id && 'publish' === get_post_status( $page_id ) ) : ?>
+												<span class="ck-pill ck-pill--ok"><span class="ck-dot" aria-hidden="true"></span><?php esc_html_e( 'Published', 'conformkit' ); ?></span>
+											<?php else : ?>
+												<span class="ck-pill ck-pill--err"><span class="ck-dot" aria-hidden="true"></span><?php esc_html_e( 'Not published', 'conformkit' ); ?></span>
+											<?php endif; ?>
+										</dd>
+									</div>
+									<div>
+										<dt class="ck-sub"><?php esc_html_e( 'Official files', 'conformkit' ); ?></dt>
+										<dd>
+											<?php
+											/* translators: %d: number of languages */
+											echo esc_html( sprintf( _n( '%d language', '%d languages', count( ConformKit_Assets::available_languages() ), 'conformkit' ), count( ConformKit_Assets::available_languages() ) ) );
+											?>
+										</dd>
+									</div>
+								</dl>
+								<div class="ck-stack">
+									<span class="ck-label"><?php esc_html_e( 'Shortcode', 'conformkit' ); ?></span>
+									<?php ConformKit_Admin_UI::copy_box( '[conformkit_notice]' ); ?>
+									<p class="ck-note"><?php esc_html_e( 'The shortcode places the notice itself anywhere else.', 'conformkit' ); ?></p>
+								</div>
+							</div>
+							<div class="ck-col">
+								<?php if ( $woo ) : ?>
+								<div class="ck-card">
+									<div class="ck-head-row"><?php echo ConformKit_Admin_UI::tile( 'bag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?><h3><?php esc_html_e( 'For WooCommerce shops', 'conformkit' ); ?></h3></div>
+									<p class="ck-muted"><?php esc_html_e( 'The withdrawal button, the model withdrawal form, the lowest price of the last 30 days, the GARAN label, product safety information and the defect claim form are under ConformKit > Shop. Each one is off until you turn it on.', 'conformkit' ); ?></p>
+									<ul class="ck-mods">
+										<?php
+										$mods = array(
+											'withdrawal_enabled' => __( 'Withdrawal button', 'conformkit' ),
+											'prices_enabled'     => __( 'Lowest price of the last 30 days', 'conformkit' ),
+											'garan_enabled'      => __( 'GARAN durability label', 'conformkit' ),
+											'claims_enabled'     => __( 'Defect claims (legal guarantee)', 'conformkit' ),
+										);
+										foreach ( $mods as $key => $label ) :
+											$mod_on = 'yes' === ConformKit_Shop_Settings::get( $key );
+											?>
+											<li><span><?php echo esc_html( $label ); ?></span><span class="ck-pill <?php echo $mod_on ? 'ck-pill--ok' : 'ck-pill--muted'; ?>"><?php echo $mod_on ? esc_html__( 'On', 'conformkit' ) : esc_html__( 'Off', 'conformkit' ); ?></span></li>
+										<?php endforeach; ?>
+									</ul>
+									<div><a class="button ck-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=conformkit-shop' ) ); ?>"><?php esc_html_e( 'Open the shop settings', 'conformkit' ); ?></a></div>
+								</div>
+								<?php endif; ?>
+								<div class="ck-card ck-card--soft">
+									<h3><?php esc_html_e( 'Legal', 'conformkit' ); ?></h3>
+									<p class="ck-note"><?php esc_html_e( 'The notice and label templates are published by the European Commission and reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent product and is not affiliated with, nor endorsed by, the European Commission. Responsibility for the data entered and for displaying the notice correctly remains with the trader.', 'conformkit' ); ?></p>
+								</div>
+							</div>
+						</div>
+					</section>
 
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><label for="conformkit_language"><?php esc_html_e( 'Language', 'conformkit' ); ?></label></th>
-						<td>
-							<select name="conformkit_language" id="conformkit_language">
-								<option value=""><?php esc_html_e( 'Follow the site language', 'conformkit' ); ?></option>
-								<?php foreach ( ConformKit_Assets::LOCALES as $code ) : ?>
-									<option value="<?php echo esc_attr( $code ); ?>" <?php selected( get_option( 'conformkit_language', '' ), $code ); ?>>
-										<?php echo esc_html( strtoupper( $code ) ); ?>
-									</option>
-								<?php endforeach; ?>
-							</select>
-							<p class="description"><?php esc_html_e( 'The notice must be in the language of the country where the goods are offered. WPML and Polylang are followed automatically.', 'conformkit' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Link in the footer', 'conformkit' ); ?></th>
-						<td>
-							<?php self::placement( 'conformkit_footer_link', 'text', 'conformkit_footer_action', 'link', __( 'Link in the footer', 'conformkit' ) ); ?>
-						</td>
-					</tr>
-					<?php if ( class_exists( 'WooCommerce' ) ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Reminder at the WooCommerce checkout', 'conformkit' ); ?></th>
-						<td>
-							<?php
-							self::placement(
-								'conformkit_checkout',
-								'text',
-								'conformkit_checkout_action',
-								'popup',
-								__( 'Reminder at the WooCommerce checkout', 'conformkit' ),
-								'<p class="description">' . esc_html__( 'The popup shows the official notice without taking the customer away from the checkout. Without JavaScript the link still opens the page.', 'conformkit' ) . '</p>'
-								. '<p class="description">' . esc_html__( 'The shortcode [conformkit_notice] places the notice itself anywhere else.', 'conformkit' ) . '</p>'
-							);
-							?>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'On the WooCommerce product page', 'conformkit' ); ?></th>
-						<td>
-							<?php
-							self::placement(
-								'conformkit_product',
-								'off',
-								'conformkit_product_action',
-								'popup',
-								__( 'On the WooCommerce product page', 'conformkit' ),
-								'<p class="description">' . esc_html__( 'Under the add to cart button, on every product.', 'conformkit' ) . '</p>'
-							);
-							?>
-						</td>
-					</tr>
-					<?php endif; ?>
-					<?php
-					// ACSD - Only useful while at least one placement is on.
-					$any_on = 'off' !== ConformKit_Notice::display_mode( 'conformkit_footer_link', 'text' ) || ( class_exists( 'WooCommerce' ) && ( 'off' !== ConformKit_Notice::display_mode( 'conformkit_checkout', 'text' ) || 'off' !== ConformKit_Notice::display_mode( 'conformkit_product', 'off' ) ) );
-					?>
-					<tr id="conformkit-target-row" data-conformkit-any="conformkit_footer_link-switch conformkit_checkout-switch conformkit_product-switch" <?php echo $any_on ? '' : 'hidden'; ?>>
-						<th scope="row"><?php esc_html_e( 'Where the link points', 'conformkit' ); ?></th>
-						<td>
-							<?php $target = get_option( 'conformkit_link_target', 'page' ); ?>
-							<label>
-								<input type="radio" name="conformkit_link_target" value="page" <?php checked( $target, 'page' ); ?> data-conformkit-target />
-								<?php esc_html_e( 'The page created by ConformKit', 'conformkit' ); ?>
-							</label><br />
-							<label>
-								<input type="radio" name="conformkit_link_target" value="custom" <?php checked( $target, 'custom' ); ?> data-conformkit-target />
-								<?php esc_html_e( 'A page of my own', 'conformkit' ); ?>
-							</label>
-							<p id="conformkit-custom-url" <?php echo 'custom' === $target ? '' : 'hidden'; ?>>
-								<input type="url" class="regular-text code" name="conformkit_custom_url" inputmode="url"
-									placeholder="https://" value="<?php echo esc_attr( get_option( 'conformkit_custom_url', '' ) ); ?>" />
-							</p>
-							<p class="description">
-								<strong><?php esc_html_e( 'The page you point to must display the notice itself.', 'conformkit' ); ?></strong>
-								<?php esc_html_e( 'The regulation requires the notice to be shown, not merely linked. ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page.', 'conformkit' ); ?>
-							</p>
-						</td>
-					</tr>
-					<?php ConformKit_Anpc::row(); ?>
-					<?php ConformKit_Mediator::row(); ?>
-					<?php if ( $page_id ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Notice page', 'conformkit' ); ?></th>
-						<td>
-							<a href="<?php echo esc_url( get_permalink( $page_id ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( get_the_title( $page_id ) ); ?></a>
-						</td>
-					</tr>
-					<?php endif; ?>
-				</table>
+					<section class="ck-panel" id="ck-panel-display" data-ck-panel="display" <?php echo 'display' === $tab ? '' : 'hidden'; ?>>
+						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'Display', 'conformkit' ), __( 'Where the link to the notice is shown on your site, how it looks and which page it opens.', 'conformkit' ) ); ?>
+						<div class="ck-grid">
+							<div class="ck-col">
+								<div class="ck-card ck-card--row">
+									<div class="ck-card__half">
+										<h3><label for="conformkit_language"><?php esc_html_e( 'Language', 'conformkit' ); ?></label></h3>
+										<p class="ck-muted"><?php esc_html_e( 'The notice must be in the language of the country where the goods are offered.', 'conformkit' ); ?></p>
+									</div>
+									<div class="ck-card__half">
+										<select name="conformkit_language" id="conformkit_language">
+											<option value=""><?php esc_html_e( 'Follow the site language', 'conformkit' ); ?></option>
+											<?php foreach ( ConformKit_Assets::LOCALES as $code ) : ?>
+												<option value="<?php echo esc_attr( $code ); ?>" <?php selected( get_option( 'conformkit_language', '' ), $code ); ?>>
+													<?php echo esc_html( ConformKit_Assets::language_name( $code ) ); ?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+										<p class="ck-note"><?php esc_html_e( 'WPML and Polylang are followed automatically.', 'conformkit' ); ?></p>
+									</div>
+								</div>
 
-				<?php submit_button(); ?>
-			</form>
+								<div class="ck-card">
+									<div>
+										<h3><?php esc_html_e( 'Where the notice appears', 'conformkit' ); ?></h3>
+										<p class="ck-muted"><?php esc_html_e( 'Choose where and how the link to the notice is shown on your site.', 'conformkit' ); ?></p>
+									</div>
+									<div class="ck-rows">
+										<?php
+										self::placement( 'conformkit_footer_link', 'text', 'conformkit_footer_action', 'link', __( 'Link in the footer', 'conformkit' ), 'footer', __( 'Legal guarantee', 'conformkit' ) );
+										if ( $woo ) {
+											self::placement( 'conformkit_checkout', 'text', 'conformkit_checkout_action', 'popup', __( 'Reminder at the WooCommerce checkout', 'conformkit' ), 'bag', __( 'Your legal guarantee of conformity', 'conformkit' ), __( 'The popup shows the official notice without leaving the checkout. Without JavaScript, the link still opens the page.', 'conformkit' ) );
+											self::placement( 'conformkit_product', 'off', 'conformkit_product_action', 'popup', __( 'On the WooCommerce product page', 'conformkit' ), 'tag', __( 'Legal guarantee of conformity', 'conformkit' ), __( 'Under the add to cart button, on every product.', 'conformkit' ) );
+										}
+										?>
+									</div>
+									<div class="ck-stack ck-divide">
+										<span class="ck-label"><?php esc_html_e( 'Shortcode: places the notice itself anywhere', 'conformkit' ); ?></span>
+										<?php ConformKit_Admin_UI::copy_box( '[conformkit_notice]' ); ?>
+									</div>
+								</div>
+							</div>
 
+							<div class="ck-card" id="conformkit-target-row" data-conformkit-any="conformkit_footer_link-switch conformkit_checkout-switch conformkit_product-switch" <?php echo $any_on ? '' : 'hidden'; ?>>
+								<div>
+									<h3><?php esc_html_e( 'Where the link points', 'conformkit' ); ?></h3>
+									<p class="ck-muted"><?php esc_html_e( 'Choose which page displays the notice.', 'conformkit' ); ?></p>
+								</div>
+								<div class="ck-choices">
+									<label class="ck-choice">
+										<span class="ck-choice__title"><input type="radio" name="conformkit_link_target" value="page" <?php checked( $target, 'page' ); ?> data-conformkit-target /><?php esc_html_e( 'The page created by ConformKit', 'conformkit' ); ?></span>
+										<span class="ck-note"><?php esc_html_e( 'Shows the official notice, kept in step with the plugin.', 'conformkit' ); ?></span>
+										<span><span class="ck-pill ck-pill--ok"><?php esc_html_e( 'Recommended', 'conformkit' ); ?></span></span>
+									</label>
+									<label class="ck-choice">
+										<span class="ck-choice__title"><input type="radio" name="conformkit_link_target" value="custom" <?php checked( $target, 'custom' ); ?> data-conformkit-target /><?php esc_html_e( 'A page of my own', 'conformkit' ); ?></span>
+										<span class="ck-note"><?php esc_html_e( 'Any page on your site, by its address.', 'conformkit' ); ?></span>
+										<span class="ck-url" id="conformkit-custom-url" <?php echo 'custom' === $target ? '' : 'hidden'; ?>>
+											<input type="url" class="code" name="conformkit_custom_url" inputmode="url" aria-label="<?php esc_attr_e( 'Address of your page', 'conformkit' ); ?>"
+												placeholder="https://" value="<?php echo esc_attr( get_option( 'conformkit_custom_url', '' ) ); ?>" />
+										</span>
+									</label>
+								</div>
+								<div class="ck-alert ck-alert--warn" role="note">
+									<?php ConformKit_Admin_UI::e_icon( 'alert' ); ?>
+									<div>
+										<p><strong><?php esc_html_e( 'The page you point to must display the notice itself.', 'conformkit' ); ?></strong> <?php esc_html_e( 'The regulation requires the notice to be shown, not merely linked.', 'conformkit' ); ?></p>
+										<p><?php esc_html_e( 'ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page.', 'conformkit' ); ?></p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</section>
 
+					<section class="ck-panel" id="ck-panel-country" data-ck-panel="country" <?php echo 'country' === $tab ? '' : 'hidden'; ?>>
+						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'Country rules', 'conformkit' ), __( 'Requirements that apply only when you sell to consumers in a given country.', 'conformkit' ) ); ?>
+						<div class="ck-grid">
+							<?php ConformKit_Anpc::row(); ?>
+							<?php ConformKit_Mediator::row(); ?>
+						</div>
+					</section>
+				</form>
 
-			<?php if ( class_exists( 'WooCommerce' ) ) : ?>
-			<hr />
-			<h2><?php esc_html_e( 'For WooCommerce shops', 'conformkit' ); ?></h2>
-			<p>
-				<?php esc_html_e( 'The withdrawal button, the model withdrawal form, the lowest price of the last 30 days, the GARAN label, product safety information and the defect claim form are under ConformKit > Shop. Each one is off until you turn it on.', 'conformkit' ); ?>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=conformkit-shop' ) ); ?>"><?php esc_html_e( 'Open the shop settings', 'conformkit' ); ?></a>
-			</p>
-			<?php endif; ?>
-
-			<?php ConformKit_Odr::section(); ?>
-
-			<hr />
-			<h2><?php esc_html_e( 'Legal', 'conformkit' ); ?></h2>
-			<p class="description">
-				<?php esc_html_e( 'The notice and label templates are published by the European Commission and reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent product and is not affiliated with, nor endorsed by, the European Commission. Responsibility for the data entered and for displaying the notice correctly remains with the trader.', 'conformkit' ); ?>
-			</p>
+				<section class="ck-panel" id="ck-panel-advanced" data-ck-panel="advanced" <?php echo 'advanced' === $tab ? '' : 'hidden'; ?>>
+					<?php ConformKit_Admin_UI::title( __( 'Maintenance', 'conformkit' ), __( 'Advanced', 'conformkit' ) ); ?>
+					<div class="ck-card" id="conformkit-odr">
+						<?php ConformKit_Odr::section(); ?>
+					</div>
+				</section>
+			</div>
 		</div>
 		<?php
 	}

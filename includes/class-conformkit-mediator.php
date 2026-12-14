@@ -47,6 +47,7 @@ class ConformKit_Mediator {
 			'name'    => '',
 			'address' => '',
 			'url'     => '',
+			'footer'  => '',
 		);
 	}
 
@@ -86,12 +87,15 @@ class ConformKit_Mediator {
 		if ( 'on' === $mode && ! empty( $value['footer'] ) ) {
 			$mode = 'footer';
 		}
+		// ACSD - The footer tick is kept while the switch is off, so off -> on restores it (Tester #1106).
+		$footer = ( ! empty( $value['footer'] ) || 'footer' === $mode ) ? '1' : '';
 		return array(
 			'mode'    => in_array( $mode, array( 'on', 'footer' ), true ) ? $mode : 'off',
 			'label'   => isset( $value['label'] ) ? sanitize_text_field( (string) $value['label'] ) : '',
 			'name'    => isset( $value['name'] ) ? sanitize_text_field( (string) $value['name'] ) : '',
 			'address' => isset( $value['address'] ) ? sanitize_textarea_field( (string) $value['address'] ) : '',
 			'url'     => $url,
+			'footer'  => $footer,
 		);
 	}
 
@@ -151,63 +155,65 @@ class ConformKit_Mediator {
 		$m       = self::get();
 		$o       = self::OPTION;
 		$warning = self::warning();
+		$on      = 'off' !== $m['mode'];
 		?>
-		<tr>
-			<th scope="row"><label for="conformkit_mediator_mode"><?php esc_html_e( 'France: consumer mediator', 'conformkit' ); ?></label></th>
-			<td>
-				<p><label>
-					<input type="checkbox" class="conformkit-switch" role="switch" name="<?php echo esc_attr( $o ); ?>[mode]" id="conformkit_mediator_mode" value="on" data-conformkit-switch aria-controls="conformkit-mediator-options" <?php checked( 'off' !== $m['mode'] ); ?>>
-					<?php esc_html_e( 'Use a consumer mediator', 'conformkit' ); ?>
-				</label></p>
-				<div id="conformkit-mediator-options" class="conformkit-switch-options" <?php echo 'off' !== $m['mode'] ? '' : 'hidden'; ?>>
-				<p><label>
-					<input type="checkbox" class="conformkit-switch" role="switch" name="<?php echo esc_attr( $o ); ?>[footer]" value="1" <?php checked( $m['mode'], 'footer' ); ?>>
+		<div class="ck-card">
+			<div class="ck-stack">
+				<h3><span class="ck-flag ck-flag--fr" aria-hidden="true"><i></i><i></i><i></i></span><?php esc_html_e( 'France: consumer mediator', 'conformkit' ); ?></h3>
+				<p class="ck-muted"><?php esc_html_e( 'For shops selling to consumers in France.', 'conformkit' ); ?></p>
+			</div>
+			<label class="ck-toggle">
+				<input type="checkbox" class="conformkit-switch" role="switch" name="<?php echo esc_attr( $o ); ?>[mode]" id="conformkit_mediator_mode" value="on" data-conformkit-switch aria-controls="conformkit-mediator-options" <?php checked( $on ); ?>>
+				<?php esc_html_e( 'Use a consumer mediator', 'conformkit' ); ?>
+			</label>
+			<div id="conformkit-mediator-options" class="conformkit-switch-options ck-stack" <?php echo $on ? '' : 'hidden'; ?>>
+				<label class="ck-toggle">
+					<input type="checkbox" class="conformkit-switch" role="switch" name="<?php echo esc_attr( $o ); ?>[footer]" value="1" <?php checked( 'footer' === $m['mode'] || '1' === $m['footer'] ); ?>>
 					<?php esc_html_e( 'Show in the footer', 'conformkit' ); ?>
-				</label></p>
-				<p>
-					<label for="conformkit_mediator_name"><?php esc_html_e( 'Mediator name', 'conformkit' ); ?></label><br>
-					<input type="text" class="regular-text" name="<?php echo esc_attr( $o ); ?>[name]" id="conformkit_mediator_name" value="<?php echo esc_attr( $m['name'] ); ?>">
-				</p>
-				<p>
-					<label for="conformkit_mediator_address"><?php esc_html_e( 'Postal address', 'conformkit' ); ?></label><br>
-					<textarea class="regular-text" rows="2" name="<?php echo esc_attr( $o ); ?>[address]" id="conformkit_mediator_address"><?php echo esc_textarea( $m['address'] ); ?></textarea>
-				</p>
-				<p>
-					<label for="conformkit_mediator_url"><?php esc_html_e( 'Mediator website', 'conformkit' ); ?></label><br>
-					<input type="url" class="regular-text" name="<?php echo esc_attr( $o ); ?>[url]" id="conformkit_mediator_url" value="<?php echo esc_attr( $m['url'] ); ?>" placeholder="https://">
-				</p>
-				<p>
-					<label for="conformkit_mediator_label"><?php esc_html_e( 'Label (optional)', 'conformkit' ); ?></label><br>
-					<input type="text" class="regular-text" name="<?php echo esc_attr( $o ); ?>[label]" id="conformkit_mediator_label" value="<?php echo esc_attr( $m['label'] ); ?>" placeholder="<?php esc_attr_e( 'Consumer mediator', 'conformkit' ); ?>">
-				</p>
-					<?php if ( '' !== $warning ) : ?>
-						<p class="notice notice-warning inline" style="padding:6px 10px;"><?php echo esc_html( $warning ); ?></p>
-					<?php endif; ?>
-					<p class="description">
-						<?php esc_html_e( 'For shops selling to consumers in France. The French Consumer Code (articles L.616-1 and R.616-1) asks the trader to show the details of its consumer mediator visibly on its website, including the mediator\'s website address. Enter the mediator you signed up with (the official list is on economie.gouv.fr/mediation-conso). On a French site you may want the label "Médiateur de la consommation". ConformKit shows only what you enter.', 'conformkit' ); ?>
+				</label>
+				<div class="ck-fields">
+					<p class="ck-field ck-field--full">
+						<label for="conformkit_mediator_name"><?php esc_html_e( 'Mediator name', 'conformkit' ); ?></label>
+						<input type="text" name="<?php echo esc_attr( $o ); ?>[name]" id="conformkit_mediator_name" value="<?php echo esc_attr( $m['name'] ); ?>">
 					</p>
-					<p class="description">
-						<?php
-						/* translators: %s: shortcode */
-						printf( esc_html__( 'To place it yourself (for example on your terms page or in an Elementor footer), use %s.', 'conformkit' ), '<code>[conformkit_mediator]</code>' );
-						?>
+					<p class="ck-field">
+						<label for="conformkit_mediator_address"><?php esc_html_e( 'Postal address', 'conformkit' ); ?></label>
+						<textarea rows="2" name="<?php echo esc_attr( $o ); ?>[address]" id="conformkit_mediator_address"><?php echo esc_textarea( $m['address'] ); ?></textarea>
 					</p>
-					<p class="description">
-						<?php
-						if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
-							esc_html_e( 'In Elementor, use the widget "Consumer mediator (France)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
-						} else {
-							printf(
-								/* translators: %s: "ConformKit Pro" as a link */
-								esc_html__( '%s adds an Elementor widget and a block for the mediator details.', 'conformkit' ),
-								'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
-							);
-						}
-						?>
+					<p class="ck-field">
+						<label for="conformkit_mediator_url"><?php esc_html_e( 'Mediator website', 'conformkit' ); ?></label>
+						<input type="url" name="<?php echo esc_attr( $o ); ?>[url]" id="conformkit_mediator_url" value="<?php echo esc_attr( $m['url'] ); ?>" placeholder="https://">
+					</p>
+					<p class="ck-field ck-field--full">
+						<label for="conformkit_mediator_label"><?php esc_html_e( 'Label (optional)', 'conformkit' ); ?></label>
+						<input type="text" name="<?php echo esc_attr( $o ); ?>[label]" id="conformkit_mediator_label" value="<?php echo esc_attr( $m['label'] ); ?>" placeholder="<?php esc_attr_e( 'Consumer mediator', 'conformkit' ); ?>">
 					</p>
 				</div>
-			</td>
-		</tr>
+				<?php if ( '' !== $warning ) : ?>
+					<div class="ck-alert ck-alert--warn" role="note"><?php ConformKit_Admin_UI::e_icon( 'alert' ); ?><p><?php echo esc_html( $warning ); ?></p></div>
+				<?php endif; ?>
+				<?php ConformKit_Admin_UI::copy_box( '[conformkit_mediator]' ); ?>
+				<div class="ck-alert" role="note">
+					<?php ConformKit_Admin_UI::e_icon( 'info' ); ?>
+					<div>
+				<p><?php esc_html_e( 'The French Consumer Code (articles L.616-1 and R.616-1) asks the trader to show the details of its consumer mediator visibly on its website, including the mediator\'s website address. Enter the mediator you signed up with (the official list is on economie.gouv.fr/mediation-conso). On a French site you may want the label "Médiateur de la consommation". ConformKit shows only what you enter. Use the shortcode to place it yourself, for example on your terms page or in an Elementor footer.', 'conformkit' ); ?></p>
+				<p class="ck-muted">
+					<?php
+					if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
+						esc_html_e( 'In Elementor, use the widget "Consumer mediator (France)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
+					} else {
+						printf(
+							/* translators: %s: "ConformKit Pro" as a link */
+							esc_html__( '%s adds an Elementor widget and a block for the mediator details.', 'conformkit' ),
+							'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
+						);
+					}
+					?>
+				</p>
+					</div>
+				</div>
+			</div>
+		</div>
 		<?php
 	}
 }

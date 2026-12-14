@@ -1,0 +1,1129 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ConformKit 0.6.0\n"
+"Language: ro_RO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+"X-Domain: conformkit\n"
+
+msgid ""
+"%1$s: the crossed-out price is %2$s, but the lowest price of the last 30 "
+"days was %3$s."
+msgstr ""
+"%1$s: prețul tăiat este %2$s, dar cel mai mic preț din ultimele 30 de zile a"
+" fost %3$s."
+
+msgid "%s adds an Elementor widget and a block for the mediator details."
+msgstr "%s adaugă un widget Elementor și un bloc pentru datele mediatorului."
+
+msgid "%s adds an Elementor widget and a block for the pictogram."
+msgstr "%s adaugă un widget Elementor și un bloc pentru pictogramă."
+
+msgid "(in Elementor: the \"Withdrawal link\" widget, ConformKit group)"
+msgstr "(în Elementor: widgetul „Withdrawal link”, grupul ConformKit)"
+
+msgid ""
+"A claim for this order was received in the last 24 hours. We will answer it "
+"by email."
+msgstr ""
+"O reclamație pentru această comandă a fost primită în ultimele 24 de ore. Vă"
+" vom răspunde pe email."
+
+msgid "A confirmation was sent to %s."
+msgstr "O confirmare a fost trimisă la %s."
+
+msgid ""
+"A form where customers report a product that is not in conformity and choose"
+" repair, replacement, a price reduction or ending the contract. Each claim "
+"is saved, confirmed by email and listed under ConformKit > Claims."
+msgstr ""
+"Un formular prin care clienții semnalează un produs neconform și aleg "
+"repararea, înlocuirea, reducerea prețului sau încetarea contractului. "
+"Fiecare reclamație este salvată, confirmată pe email și listată în "
+"ConformKit > Reclamații."
+
+msgid "A page of my own"
+msgstr "O pagină proprie"
+
+msgid ""
+"A partial withdrawal for this order was received on %s. You can send another"
+" one after 24 hours, or contact us by email."
+msgstr ""
+"O retragere parțială pentru această comandă a fost primită pe %s. Puteți "
+"trimite alta după 24 de ore sau ne puteți scrie pe email."
+
+msgid ""
+"A withdrawal for this order was already received on %s. For anything else, "
+"please contact us by email."
+msgstr ""
+"O retragere pentru această comandă a fost deja primită pe %s. Pentru orice "
+"altceva, vă rugăm să ne scrieți pe email."
+
+msgid "ANPC - Alternative dispute resolution (SAL)"
+msgstr "ANPC - Soluționarea alternativă a litigiilor (SAL)"
+
+msgid "Action"
+msgstr "Acțiune"
+
+msgid "Activate ConformKit Product Compliance Fields"
+msgstr "Activează ConformKit Product Compliance Fields"
+
+msgid "Active."
+msgstr "Activ."
+
+msgid "Address"
+msgstr "Adresă"
+
+msgid "Address of consumer"
+msgstr "Adresa consumatorului"
+
+msgid "Alignment"
+msgstr "Aliniere"
+
+msgid ""
+"Ask an administrator to install the ConformKit Product Compliance Fields "
+"plugin."
+msgstr ""
+"Cereți unui administrator să instaleze pluginul ConformKit Product "
+"Compliance Fields."
+
+msgid "Check for the old ODR link"
+msgstr "Caută vechiul link ODR"
+
+msgid "Check your withdrawal statement. It is sent only after you confirm."
+msgstr ""
+"Verificați declarația de retragere. Este trimisă doar după ce confirmați."
+
+msgid "Choose an existing page"
+msgstr "Alegeți o pagină existentă"
+
+msgid "Claim form"
+msgstr "Formularul de reclamație"
+
+msgid "Claim page"
+msgstr "Pagina de reclamații"
+
+msgid "Claims"
+msgstr "Reclamații"
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Colour"
+msgstr "Culoare"
+
+msgid "Company details"
+msgstr "Datele firmei"
+
+msgid "Company name"
+msgstr "Denumirea firmei"
+
+msgid "ConformKit"
+msgstr "ConformKit"
+
+msgid ""
+"ConformKit Product Compliance Fields is not available on wordpress.org yet. "
+"This section will offer the install as soon as it is."
+msgstr ""
+"ConformKit Product Compliance Fields nu este încă disponibil pe "
+"wordpress.org. Această secțiune va oferi instalarea imediat ce va fi."
+
+msgid "ConformKit defect claims"
+msgstr "Reclamații ConformKit"
+
+msgid ""
+"ConformKit now includes the withdrawal button, the model withdrawal form, "
+"the company details and the lowest price of the last 30 days. Update or "
+"deactivate ConformKit Pro 0.2 to use them; your data is kept."
+msgstr ""
+"ConformKit include acum butonul de retragere, modelul de formular de "
+"retragere, datele firmei și cel mai mic preț din ultimele 30 de zile. "
+"Actualizați sau dezactivați ConformKit Pro 0.2 ca să le folosiți; datele "
+"sunt păstrate."
+
+msgid "ConformKit shop"
+msgstr "ConformKit magazin"
+
+msgid "ConformKit withdrawal statements"
+msgstr "Declarații de retragere ConformKit"
+
+msgid "ConformKit: check the discount (Omnibus)."
+msgstr "ConformKit: verificați reducerea (Omnibus)."
+
+msgid "ConformKit: choose the withdrawal page."
+msgstr "ConformKit: alegeți pagina de retragere."
+
+msgid "ConformKit: the customer reported a defect under the legal guarantee."
+msgstr "ConformKit: clientul a semnalat un defect în garanția legală."
+
+msgid "ConformKit: the customer submitted a withdrawal statement on %s."
+msgstr "ConformKit: clientul a trimis o declarație de retragere pe %s."
+
+msgid ""
+"ConformKit: the notice page is in the trash, so the footer and checkout "
+"links are hidden. Restore it, or choose your own page in ConformKit."
+msgstr ""
+"ConformKit: pagina anunțului este în coșul de gunoi, așa că linkurile din "
+"subsol și de la finalizarea comenzii sunt ascunse. Restaurați-o sau alegeți "
+"propria pagină în ConformKit."
+
+msgid ""
+"ConformKit: the notice page is not published, so the footer and checkout "
+"links are hidden."
+msgstr ""
+"ConformKit: pagina anunțului nu este publicată, așa că linkurile din subsol "
+"și de la finalizarea comenzii sunt ascunse."
+
+msgid ""
+"ConformKit: the official Commission files are not installed yet. Open "
+"ConformKit in the admin menu."
+msgstr ""
+"ConformKit: fișierele oficiale ale Comisiei nu sunt încă instalate. "
+"Deschideți ConformKit din meniul de administrare."
+
+msgid "Consumer mediator"
+msgstr "Mediator de consum"
+
+msgid "Content"
+msgstr "Conținut"
+
+msgid "Contract reference"
+msgstr "Referința contractului"
+
+msgid "Contract, booking or invoice reference"
+msgstr "Referința contractului, a rezervării sau a facturii"
+
+msgid ""
+"Counted from the date the order was completed. Requests after this period "
+"are still recorded, and marked as late."
+msgstr ""
+"Se calculează de la data finalizării comenzii. Cererile trimise după acest "
+"termen sunt înregistrate și marcate ca întârziate."
+
+msgid "Create the page"
+msgstr "Creează pagina"
+
+msgid "Defect"
+msgstr "Defect"
+
+msgid "Defect claim received – order %s"
+msgstr "Reclamație primită – comanda %s"
+
+msgid "Defect claims"
+msgstr "Reclamații"
+
+msgid "Defect claims (legal guarantee)"
+msgstr "Reclamații (garanția legală)"
+
+msgid ""
+"Defect claims were kept as order records (WooCommerce > Settings > Accounts "
+"& Privacy: personal data is not removed from orders)."
+msgstr ""
+"Reclamațiile au fost păstrate ca evidențe ale comenzilor (WooCommerce > "
+"Setări > Conturi și confidențialitate: datele personale nu sunt șterse din "
+"comenzi)."
+
+msgid "Defect noticed on"
+msgstr "Defect observat pe"
+
+msgid "Display"
+msgstr "Afișare"
+
+msgid "Download the form (PDF)"
+msgstr "Descarcă formularul (PDF)"
+
+msgid "Edit"
+msgstr "Editează"
+
+msgid "Edit the page"
+msgstr "Editează pagina"
+
+msgid "Elementor"
+msgstr "Elementor"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Email address used for the order"
+msgstr "Adresa de email folosită la comandă"
+
+msgid "Empty uses the SKU."
+msgstr "Gol = se folosește SKU-ul."
+
+msgid "Enabled"
+msgstr "Activat"
+
+msgid "Ending the contract (refund)"
+msgstr "Încetarea contractului (rambursare)"
+
+msgid "Export CSV"
+msgstr "Exportă CSV"
+
+msgid ""
+"Fill in the form to withdraw from your contract. On the next screen you will"
+" confirm the withdrawal."
+msgstr ""
+"Completați formularul pentru a vă retrage din contract. Pe ecranul următor "
+"veți confirma retragerea."
+
+msgid "Follow the site language"
+msgstr "Limba site-ului"
+
+msgid "Footer"
+msgstr "Subsol"
+
+msgid "Footer link"
+msgstr "Link în subsol"
+
+msgid "For WooCommerce shops"
+msgstr "Pentru magazine WooCommerce"
+
+msgid ""
+"For shops selling to consumers in France. The French Consumer Code (articles"
+" L.616-1 and R.616-1) asks the trader to show the details of its consumer "
+"mediator visibly on its website, including the mediator's website address. "
+"Enter the mediator you signed up with (the official list is on "
+"economie.gouv.fr/mediation-conso). On a French site you may want the label "
+"\"Médiateur de la consommation\". ConformKit shows only what you enter."
+msgstr ""
+"Pentru magazinele care vând consumatorilor din Franța. Codul consumului "
+"francez (articolele L.616-1 și R.616-1) cere comerciantului să afișeze "
+"vizibil pe site datele mediatorului de consum, inclusiv adresa site-ului "
+"mediatorului. Introduceți mediatorul la care v-ați înscris (lista oficială "
+"este pe economie.gouv.fr/mediation-conso). Pe un site în franceză puteți "
+"folosi eticheta „Médiateur de la consommation”. ConformKit afișează doar ce "
+"introduceți."
+
+msgid ""
+"For shops selling to consumers in Romania. Order ANPC 270/2026 (Monitorul "
+"Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels "
+"linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer"
+" used. ConformKit includes the pictogram and adds the link."
+msgstr ""
+"Pentru magazinele care vând consumatorilor din România. Ordinul ANPC "
+"270/2026 (Monitorul Oficial 420 din 19 mai 2026) cere o pictogramă SAL de "
+"250 x 50 pixeli cu link către https://reclamatiisal.anpc.ro; vechea "
+"pictogramă SOL nu mai este folosită. ConformKit include pictograma și adaugă"
+" linkul."
+
+msgid "France: consumer mediator"
+msgstr "Franța: mediator de consum"
+
+msgid "GARAN durability label"
+msgstr "Eticheta de durabilitate GARAN"
+
+msgid "GARAN label"
+msgstr "Eticheta GARAN"
+
+msgid ""
+"GARAN label: producer guarantee of durability of %1$d years, %2$s, model "
+"%3$s"
+msgstr ""
+"Eticheta GARAN: garanție de durabilitate a producătorului de %1$d ani, %2$s,"
+" model %3$s"
+
+msgid "Go to the page"
+msgstr "Mergi la pagină"
+
+msgid "Goods"
+msgstr "Bunuri"
+
+msgid "Goods or services"
+msgstr "Bunuri sau servicii"
+
+msgid "Guarantee of durability (years)"
+msgstr "Garanție de durabilitate (ani)"
+
+msgid "Harmonised notice on the legal guarantee of conformity"
+msgstr "Anunț armonizat privind garanția legală de conformitate"
+
+msgid "History shorter than 30 days"
+msgstr "Istoric mai scurt de 30 de zile"
+
+msgid "Hover colour"
+msgstr "Culoare la hover"
+
+msgid "How it looks"
+msgstr "Cum arată"
+
+msgid ""
+"I hereby give notice that I withdraw from my contract for the following "
+"goods or services:"
+msgstr ""
+"Vă informez prin prezenta cu privire la retragerea mea din contractul pentru"
+" următoarele bunuri sau servicii:"
+
+msgid ""
+"I hereby give notice that I withdraw from my contract of sale of the "
+"following goods:"
+msgstr ""
+"Vă informez prin prezenta cu privire la retragerea mea din contractul de "
+"vânzare a următoarelor bunuri:"
+
+msgid "Icon and text"
+msgstr "Pictogramă și text"
+
+msgid "Icon only"
+msgstr "Doar pictogramă"
+
+msgid ""
+"In Elementor, use the widget \"ANPC SAL pictogram (Romania)\" from the "
+"ConformKit group; in the block editor, the block with the same name."
+msgstr ""
+"În Elementor, folosiți widgetul „ANPC SAL pictogram (Romania)” din grupul "
+"ConformKit; în editorul de blocuri, blocul cu același nume."
+
+msgid ""
+"In Elementor, use the widget \"Consumer mediator (France)\" from the "
+"ConformKit group; in the block editor, the block with the same name."
+msgstr ""
+"În Elementor, folosiți widgetul „Consumer mediator (France)” din grupul "
+"ConformKit; în editorul de blocuri, blocul cu același nume."
+
+msgid "In time"
+msgstr "În termen"
+
+msgid "Install ConformKit Product Compliance Fields"
+msgstr "Instalează ConformKit Product Compliance Fields"
+
+msgid "Label (optional)"
+msgstr "Etichetă (opțional)"
+
+msgid "Language"
+msgstr "Limbă"
+
+msgid "Last check: %s."
+msgstr "Ultima verificare: %s."
+
+msgid "Late"
+msgstr "Întârziat"
+
+msgid "Leave empty to withdraw for the whole order."
+msgstr "Lăsați gol pentru a vă retrage din întreaga comandă."
+
+msgid "Legal"
+msgstr "Informații legale"
+
+msgid "Legal guarantee"
+msgstr "Garanția legală"
+
+msgid "Legal guarantee of conformity"
+msgstr "Garanția legală de conformitate"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Link in the footer"
+msgstr "Link în subsol"
+
+msgid "Lowest price in the last 30 days: %s"
+msgstr "Cel mai mic preț din ultimele 30 de zile: %s"
+
+msgid "Lowest price of the last 30 days"
+msgstr "Cel mai mic preț din ultimele 30 de zile"
+
+msgid "Manufacturer"
+msgstr "Producător"
+
+msgid "Mediator name"
+msgstr "Numele mediatorului"
+
+msgid "Mediator website"
+msgstr "Site-ul mediatorului"
+
+msgid "Menu"
+msgstr "Meniu"
+
+msgid "Model identifier"
+msgstr "Identificatorul modelului"
+
+msgid "Name of consumer"
+msgstr "Numele consumatorului"
+
+msgid "Nested: a strip that opens the full label on click or tap"
+msgstr ""
+"Restrâns: o bandă care deschide eticheta completă la clic sau atingere"
+
+msgid "New defect claim"
+msgstr "Reclamație nouă"
+
+msgid "New defect claim – order %s"
+msgstr "Reclamație nouă – comanda %s"
+
+msgid "New withdrawal"
+msgstr "Retragere nouă"
+
+msgid "New withdrawal – %s"
+msgstr "Retragere nouă – %s"
+
+msgid "New withdrawal – order %s"
+msgstr "Retragere nouă – comanda %s"
+
+msgid "No claims yet."
+msgstr "Nicio reclamație încă."
+
+msgid ""
+"No link to remove in the content. The address may be plain text or inside a "
+"page builder: open the page and edit it there."
+msgstr ""
+"Niciun link de eliminat în conținut. Adresa poate fi text simplu sau într-un"
+" page builder: deschideți pagina și editați-o acolo."
+
+msgid "No link to the old ODR platform found."
+msgstr "Nu s-a găsit niciun link către vechea platformă ODR."
+
+msgid "No order matches this order number and email address."
+msgstr ""
+"Nicio comandă nu corespunde acestui număr de comandă și acestei adrese de "
+"email."
+
+msgid "No withdrawals yet."
+msgstr "Nicio retragere încă."
+
+msgid "Note"
+msgstr "Notă"
+
+msgid "Notice page"
+msgstr "Pagina anunțului"
+
+msgid "Notify this address"
+msgstr "Trimite notificări la această adresă"
+
+msgid ""
+"Official files installed for %1$d languages. This site currently shows: "
+"%2$s."
+msgstr ""
+"Fișiere oficiale instalate pentru %1$d limbi. Site-ul afișează acum: %2$s."
+
+msgid "Official text of the regulation"
+msgstr "Textul oficial al regulamentului"
+
+msgid "Old EU online dispute resolution (ODR) link"
+msgstr ""
+"Vechiul link către platforma UE de soluționare online a litigiilor (ODR)"
+
+msgid "On the WooCommerce product page"
+msgstr "Pe pagina de produs WooCommerce"
+
+msgid ""
+"Only for products whose producer offers a commercial guarantee of durability"
+" longer than two years, at no extra cost. Fill in the producer, model and "
+"years on the product, in the ConformKit tab."
+msgstr ""
+"Doar pentru produsele al căror producător oferă o garanție comercială de "
+"durabilitate mai mare de doi ani, fără cost suplimentar. Completați "
+"producătorul, modelul și anii în produs, în fila ConformKit."
+
+msgid ""
+"Only if returns go to another address, such as a warehouse. It is used on "
+"the model withdrawal form."
+msgstr ""
+"Doar dacă retururile merg la altă adresă, de exemplu un depozit. Este "
+"folosită în modelul de formular de retragere."
+
+msgid ""
+"Only if the producer offers a commercial guarantee of durability longer than"
+" two years, at no extra cost. Leave the years empty for no label."
+msgstr ""
+"Doar dacă producătorul oferă o garanție comercială de durabilitate mai mare "
+"de doi ani, fără cost suplimentar. Lăsați anii goi dacă nu există etichetă."
+
+msgid "Open ConformKit"
+msgstr "Deschide ConformKit"
+
+msgid "Open the full page"
+msgstr "Deschide pagina completă"
+
+msgid "Open the notice in a popup"
+msgstr "Deschide anunțul într-o fereastră"
+
+msgid "Open the shop settings"
+msgstr "Deschide setările magazinului"
+
+msgid "Open the trash"
+msgstr "Deschide coșul de gunoi"
+
+msgid "Order"
+msgstr "Comandă"
+
+msgid "Order number"
+msgstr "Numărul comenzii"
+
+msgid "Ordered on"
+msgstr "Comandat pe"
+
+msgid "Period"
+msgstr "Termen"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid ""
+"Place them as assets/notices/<language>/notice.jpg before the notice can be "
+"displayed. ConformKit never draws its own version of the notice."
+msgstr ""
+"Puneți-le ca assets/notices/<language>/notice.jpg înainte ca anunțul să "
+"poată fi afișat. ConformKit nu desenează niciodată propria versiune a "
+"anunțului."
+
+msgid "Please fill in every required field."
+msgstr "Vă rugăm să completați toate câmpurile obligatorii."
+
+msgid ""
+"Please fill in your name, a valid email address, the contract reference and "
+"what you withdraw from."
+msgstr ""
+"Vă rugăm să completați numele, o adresă de email validă, referința "
+"contractului și din ce vă retrageți."
+
+msgid "Please fill in your name, the order number and a valid email address."
+msgstr ""
+"Vă rugăm să completați numele, numărul comenzii și o adresă de email validă."
+
+msgid "Postal address"
+msgstr "Adresa poștală"
+
+msgid "Price history recorded since %s."
+msgstr "Istoricul prețurilor este înregistrat din %s."
+
+msgid "Price reduction"
+msgstr "Reducerea prețului"
+
+msgid "Print the form"
+msgstr "Tipărește formularul"
+
+msgid "Producer (brand or trademark)"
+msgstr "Producător (marcă sau marcă comercială)"
+
+msgid "Product"
+msgstr "Produs"
+
+msgid "Product compliance fields"
+msgstr "Câmpuri de conformitate pentru produse"
+
+msgid "Product identifier"
+msgstr "Identificatorul produsului"
+
+msgid ""
+"Product safety (GPSR), battery, security-update and EU operator information "
+"are handled by the free ConformKit Product Compliance Fields plugin. Turn it"
+" on under ConformKit > Shop."
+msgstr ""
+"Informațiile despre siguranța produsului (GPSR), baterii, actualizări de "
+"securitate și operatorul din UE sunt gestionate de pluginul gratuit "
+"ConformKit Product Compliance Fields. Activați-l din ConformKit > Magazin."
+
+msgid ""
+"Product safety (GPSR), battery, security-update and EU operator information:"
+" see the Compliance tab."
+msgstr ""
+"Informații despre siguranța produsului (GPSR), baterii, actualizări de "
+"securitate și operatorul din UE: vedeți fila Conformitate."
+
+msgid ""
+"Product safety information (GPSR, Regulation (EU) 2023/988, Article 19), "
+"batteries, the security-update period (Cyber Resilience Act), the EU "
+"economic operator and the EUDR reference are handled by the free companion "
+"plugin ConformKit Product Compliance Fields, from wordpress.org. ConformKit "
+"reads its data for its checks."
+msgstr ""
+"Informațiile despre siguranța produsului (GPSR, Regulamentul (UE) 2023/988, "
+"articolul 19), bateriile, perioada de actualizări de securitate (Cyber "
+"Resilience Act), operatorul economic din UE și referința EUDR sunt "
+"gestionate de pluginul gratuit ConformKit Product Compliance Fields, de pe "
+"wordpress.org. ConformKit îi citește datele pentru verificările sale."
+
+msgid "Products"
+msgstr "Produse"
+
+msgid "Products, if you withdraw only for some of them"
+msgstr "Produsele, dacă vă retrageți doar pentru unele dintre ele"
+
+msgid ""
+"Put %s on that page. The link to it appears in My Account > Orders and in "
+"the order emails."
+msgstr ""
+"Puneți %s pe acea pagină. Linkul către ea apare în Contul meu > Comenzi și "
+"în emailurile comenzii."
+
+msgid "Received on"
+msgstr "Primit pe"
+
+msgid "Received on %1$s. A confirmation was sent to %2$s."
+msgstr "Primit pe %1$s. O confirmare a fost trimisă la %2$s."
+
+msgid "Registered office"
+msgstr "Sediul social"
+
+msgid "Remedy asked for"
+msgstr "Remediul solicitat"
+
+msgid "Reminder at the WooCommerce checkout"
+msgstr "Mesaj la finalizarea comenzii WooCommerce"
+
+msgid "Remove the link (keep the text)"
+msgstr "Elimină linkul (păstrează textul)"
+
+msgid "Repair"
+msgstr "Reparare"
+
+msgid "Replacement"
+msgstr "Înlocuire"
+
+msgid "Report a defect"
+msgstr "Semnalează un defect"
+
+msgid ""
+"Report a product that is faulty or not as described. Under the legal "
+"guarantee of conformity you can ask for repair or replacement, and in some "
+"cases a price reduction or a refund."
+msgstr ""
+"Semnalați un produs defect sau care nu corespunde descrierii. În baza "
+"garanției legale de conformitate puteți cere repararea sau înlocuirea și, în"
+" unele cazuri, reducerea prețului sau rambursarea."
+
+msgid "Responsible person in the EU"
+msgstr "Persoana responsabilă în UE"
+
+msgid "Return address"
+msgstr "Adresa pentru retur"
+
+msgid "Romania: ANPC SAL pictogram"
+msgstr "România: pictograma ANPC SAL"
+
+msgid "Send the claim"
+msgstr "Trimite reclamația"
+
+msgid "Setting"
+msgstr "Setare"
+
+msgid "Settings"
+msgstr "Setări"
+
+msgid "Share capital"
+msgstr "Capital social"
+
+msgid "Shop"
+msgstr "Magazin"
+
+msgid "Shortcodes, for any page or page builder:"
+msgstr "Coduri scurte, pentru orice pagină sau page builder:"
+
+msgid "Show \"Withdraw from contract here\" in the footer of every page"
+msgstr "Afișează „Retragere din contract” în subsolul fiecărei pagini"
+
+msgid "Show in the footer"
+msgstr "Afișează în subsol"
+
+msgid "Show next to discounts"
+msgstr "Afișează lângă reduceri"
+
+msgid "Show nothing until 30 days of history exist"
+msgstr "Nu afișa nimic până nu există 30 de zile de istoric"
+
+msgid "Show the SAL pictogram in the footer"
+msgstr "Afișează pictograma SAL în subsol"
+
+msgid "Show the company details in the footer of every page"
+msgstr "Afișează datele firmei în subsolul fiecărei pagini"
+
+msgid "Show the full GARAN label"
+msgstr "Afișează eticheta GARAN completă"
+
+msgid "Show the label on products that have one"
+msgstr "Afișează eticheta pe produsele care au una"
+
+msgid "Show the lowest price recorded so far"
+msgstr "Afișează cel mai mic preț înregistrat până acum"
+
+msgid ""
+"Shown with the [conformkit_company] shortcode, in the footer if you choose, "
+"and on the model withdrawal form. Empty name, address and email use the shop"
+" name, the WooCommerce store address and the sender email."
+msgstr ""
+"Afișate cu codul scurt [conformkit_company], în subsol dacă alegeți și în "
+"modelul de formular de retragere. Dacă numele, adresa și emailul sunt goale,"
+" se folosesc numele magazinului, adresa magazinului din WooCommerce și "
+"emailul expeditorului."
+
+msgid ""
+"Shows \"Withdraw from contract here\" (official wording, in the language of "
+"the notice), linked to the withdrawal page set under ConformKit. If you "
+"place it here, turn off its footer switch there so it does not appear twice."
+msgstr ""
+"Afișează „Retragere din contract” (sau textul setat în ConformKit), cu link "
+"către pagina de retragere setată în ConformKit. Dacă îl plasați aici, opriți"
+" comutatorul lui din subsol acolo, ca să nu apară de două ori."
+
+msgid "Statement"
+msgstr "Declarație"
+
+msgid "Submitted after the withdrawal period."
+msgstr "Trimisă după expirarea termenului de retragere."
+
+msgid "Submitted on"
+msgstr "Trimisă pe"
+
+msgid "Tax ID (CUI)"
+msgstr "Cod fiscal (CUI)"
+
+msgid "Text only"
+msgstr "Doar text"
+
+msgid ""
+"The EU ODR platform (ec.europa.eu/consumers/odr) was closed on 20 July 2025 "
+"(Regulation (EU) 2024/3228), so links to it lead nowhere. This check looks "
+"for them in your pages, posts, products, Elementor content, menus and "
+"widgets. It only runs when you click the button."
+msgstr ""
+"Platforma ODR a UE (ec.europa.eu/consumers/odr) a fost închisă pe 20 iulie "
+"2025 (Regulamentul (UE) 2024/3228), așa că linkurile către ea nu mai duc "
+"nicăieri. Această verificare le caută în pagini, articole, produse, conținut"
+" Elementor, meniuri și widgeturi. Rulează doar când apăsați butonul."
+
+msgid "The confirmation is sent to the email address of the order."
+msgstr "Confirmarea este trimisă la adresa de email a comenzii."
+
+msgid "The confirmation is sent to this address."
+msgstr "Confirmarea este trimisă la această adresă."
+
+msgid "The full label"
+msgstr "Eticheta completă"
+
+msgid ""
+"The mediator block is switched on but the mediator name or website is "
+"missing, so nothing is shown."
+msgstr ""
+"Blocul mediatorului este pornit, dar lipsește numele sau site-ul "
+"mediatorului, așa că nu se afișează nimic."
+
+msgid ""
+"The merchant is responsible for the correctness and display of this "
+"information. ConformKit is not legal advice."
+msgstr ""
+"Comerciantul răspunde de corectitudinea și afișarea acestor informații. "
+"ConformKit nu oferă consultanță juridică."
+
+msgid ""
+"The notice and label templates are published by the European Commission and "
+"reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent "
+"product and is not affiliated with, nor endorsed by, the European "
+"Commission. Responsibility for the data entered and for displaying the "
+"notice correctly remains with the trader."
+msgstr ""
+"Modelele anunțului și ale etichetei sunt publicate de Comisia Europeană și "
+"reutilizate sub licența CC BY 4.0 (Decizia 2011/833/UE). ConformKit este un "
+"produs independent și nu este afiliat Comisiei Europene și nici aprobat de "
+"aceasta. Răspunderea pentru datele introduse și pentru afișarea corectă a "
+"anunțului rămâne a comerciantului."
+
+msgid ""
+"The notice is shown in English because the file for %s is missing. The "
+"regulation requires the language of the country where the goods are offered."
+msgstr ""
+"Anunțul este afișat în engleză deoarece lipsește fișierul pentru %s. "
+"Regulamentul cere limba țării în care sunt oferite bunurile."
+
+msgid ""
+"The notice must be in the language of the country where the goods are "
+"offered. WPML and Polylang are followed automatically."
+msgstr ""
+"Anunțul trebuie să fie în limba țării în care sunt oferite bunurile. WPML și"
+" Polylang sunt urmate automat."
+
+msgid "The official Commission files are missing."
+msgstr "Lipsesc fișierele oficiale ale Comisiei."
+
+msgid "The page created by ConformKit"
+msgstr "Pagina creată de ConformKit"
+
+msgid "The page you point to must display the notice itself."
+msgstr "Pagina către care trimiteți trebuie să afișeze anunțul."
+
+msgid ""
+"The popup shows the official notice without taking the customer away from "
+"the checkout. Without JavaScript the link still opens the page."
+msgstr ""
+"Fereastra afișează anunțul oficial fără ca clientul să părăsească "
+"finalizarea comenzii. Fără JavaScript, linkul deschide totuși pagina."
+
+msgid ""
+"The reference price of a discount must be the lowest price of the 30 days "
+"before it. Customers see that price under the product price."
+msgstr ""
+"Prețul de referință al unei reduceri trebuie să fie cel mai mic preț din "
+"cele 30 de zile dinaintea ei. Clienții văd acest preț sub prețul produsului."
+
+msgid ""
+"The regulation requires the notice to be shown, not merely linked. "
+"ConformKit cannot check a page it did not build. Leave the field empty and "
+"the link falls back to the ConformKit page."
+msgstr ""
+"Regulamentul cere ca anunțul să fie afișat, nu doar legat. ConformKit nu "
+"poate verifica o pagină pe care nu a creat-o. Lăsați câmpul gol și linkul va"
+" duce la pagina ConformKit."
+
+msgid ""
+"The request could not be saved. Please try again or contact us by email."
+msgstr ""
+"Cererea nu a putut fi salvată. Vă rugăm să încercați din nou sau să ne "
+"scrieți pe email."
+
+msgid "The request could not be sent."
+msgstr "Cererea nu a putut fi trimisă."
+
+msgid ""
+"The server has no GD library with FreeType, so the label cannot be filled "
+"in. Ask your host to enable it."
+msgstr ""
+"Serverul nu are biblioteca GD cu FreeType, așa că eticheta nu poate fi "
+"completată. Cereți furnizorului de găzduire să o activeze."
+
+msgid ""
+"The shortcode [conformkit_notice] places the notice itself anywhere else."
+msgstr "Codul scurt [conformkit_notice] afișează anunțul oriunde altundeva."
+
+msgid "The withdrawal button must lead to a page with the withdrawal form."
+msgstr ""
+"Butonul de retragere trebuie să ducă la o pagină cu formularul de retragere."
+
+msgid ""
+"The withdrawal button, the model withdrawal form, the lowest price of the "
+"last 30 days, the GARAN label, product safety information and the defect "
+"claim form are under ConformKit > Shop. Each one is off until you turn it "
+"on."
+msgstr ""
+"Butonul de retragere, modelul de formular de retragere, cel mai mic preț din"
+" ultimele 30 de zile, eticheta GARAN, informațiile despre siguranța "
+"produsului și formularul de reclamație sunt în ConformKit > Magazin. Fiecare"
+" este oprit până îl porniți."
+
+msgid "The withdrawal page could not be created."
+msgstr "Pagina de retragere nu a putut fi creată."
+
+msgid "The withdrawal page was created."
+msgstr "Pagina de retragere a fost creată."
+
+msgid ""
+"This page does not contain the withdrawal form shortcode yet. Add it, or the"
+" button leads to a page without the form."
+msgstr ""
+"Această pagină nu conține încă codul scurt al formularului de retragere. "
+"Adăugați-l, altfel butonul duce la o pagină fără formular."
+
+msgid "This page expired. Please fill in the form again."
+msgstr "Această pagină a expirat. Vă rugăm să completați din nou formularul."
+
+msgid "Title"
+msgstr "Titlu"
+
+msgid "To"
+msgstr "Către"
+
+msgid "To place it yourself (for example in an Elementor footer), use %s."
+msgstr ""
+"Ca să o plasați singur (de exemplu într-un subsol Elementor), folosiți %s."
+
+msgid ""
+"To place it yourself (for example on your terms page or in an Elementor "
+"footer), use %s."
+msgstr ""
+"Ca să le plasați singur (de exemplu pe pagina de termeni sau într-un subsol "
+"Elementor), folosiți %s."
+
+msgid "Too many attempts. Please try again in 15 minutes."
+msgstr "Prea multe încercări. Vă rugăm să încercați din nou peste 15 minute."
+
+msgid "Trade register number"
+msgstr "Numărul de înregistrare în Registrul Comerțului"
+
+msgid ""
+"Turn on the withdrawal button and choose its page under ConformKit to show "
+"the link."
+msgstr ""
+"Porniți butonul de retragere și alegeți pagina lui în ConformKit ca să "
+"afișați linkul."
+
+msgid "Under the add to cart button, on every product."
+msgstr "Sub butonul de adăugare în coș, pe fiecare produs."
+
+msgid "Use a consumer mediator"
+msgstr "Folosește un mediator de consum"
+
+msgid "View"
+msgstr "Vezi"
+
+msgid "Warnings and safety information"
+msgstr "Avertismente și informații de siguranță"
+
+msgid "We received your claim"
+msgstr "Am primit reclamația dumneavoastră"
+
+msgid ""
+"We received your claim under the legal guarantee of conformity. Its content "
+"is below."
+msgstr ""
+"Am primit reclamația dumneavoastră în baza garanției legale de conformitate."
+" Conținutul ei este mai jos."
+
+msgid "We received your withdrawal"
+msgstr "Am primit retragerea dumneavoastră"
+
+msgid "We received your withdrawal statement on %s. Its content is below."
+msgstr ""
+"Am primit declarația dumneavoastră de retragere pe %s. Conținutul ei este "
+"mai jos."
+
+msgid "What is wrong with the product?"
+msgstr "Ce problemă are produsul?"
+
+msgid "What would you like us to do?"
+msgstr "Ce doriți să facem?"
+
+msgid ""
+"What you withdraw from (service or products, and when you ordered them)"
+msgstr "Din ce vă retrageți (serviciul sau produsele și când le-ați comandat)"
+
+msgid "When clicked"
+msgstr "La clic"
+
+msgid "Where"
+msgstr "Unde"
+
+msgid "Where the link points"
+msgstr "Unde duce linkul"
+
+msgid "Widget"
+msgstr "Widget"
+
+msgid "Withdraw"
+msgstr "Retragere"
+
+msgid "Withdrawal"
+msgstr "Retragere"
+
+msgid "Withdrawal and company"
+msgstr "Retragere și firmă"
+
+msgid "Withdrawal button"
+msgstr "Butonul de retragere"
+
+msgid "Withdrawal from contract"
+msgstr "Retragerea din contract"
+
+msgid "Withdrawal link"
+msgstr "Link de retragere"
+
+msgid "Withdrawal page"
+msgstr "Pagina de retragere"
+
+msgid "Withdrawal period (days)"
+msgstr "Termenul de retragere (zile)"
+
+msgid "Withdrawal received – %s"
+msgstr "Retragere primită – %s"
+
+msgid "Withdrawal received – order %s"
+msgstr "Retragere primită – comanda %s"
+
+msgid "Withdrawal statements"
+msgstr "Declarații de retragere"
+
+msgid ""
+"Withdrawal statements were kept as order records (WooCommerce > Settings > "
+"Accounts & Privacy: personal data is not removed from orders)."
+msgstr ""
+"Declarațiile de retragere au fost păstrate ca evidențe ale comenzilor "
+"(WooCommerce > Setări > Conturi și confidențialitate: datele personale nu "
+"sunt șterse din comenzi)."
+
+msgid "Withdrawals"
+msgstr "Retrageri"
+
+msgid "You are not allowed to do this."
+msgstr "Nu aveți voie să faceți acest lucru."
+
+msgid "You cannot edit this content."
+msgstr "Nu puteți edita acest conținut."
+
+msgid "You do not have permission to access this page."
+msgstr "Nu aveți permisiunea de a accesa această pagină."
+
+msgid ""
+"You have product safety data saved with an earlier ConformKit version. It is"
+" kept, but it is not shown on product pages until ConformKit Product "
+"Compliance Fields is active; the plugin copies it over once."
+msgstr ""
+"Aveți date de siguranță a produselor salvate cu o versiune mai veche "
+"ConformKit. Sunt păstrate, dar nu apar pe paginile de produs până când "
+"ConformKit Product Compliance Fields este activ; pluginul le copiază o "
+"singură dată."
+
+msgid "Your address"
+msgstr "Adresa dumneavoastră"
+
+msgid "Your claim was received."
+msgstr "Reclamația dumneavoastră a fost primită."
+
+msgid "Your email address"
+msgstr "Adresa dumneavoastră de email"
+
+msgid "Your legal guarantee of conformity"
+msgstr "Garanția legală de conformitate"
+
+msgid "Your name"
+msgstr "Numele dumneavoastră"
+
+msgid "Your withdrawal was received."
+msgstr "Retragerea dumneavoastră a fost primită."
+
+msgid "partial"
+msgstr "parțial"
+
+msgid "the \"Withdraw from contract here\" link, for a footer you build yourself"
+msgstr ""
+"linkul „Retragere din contract”, pentru un subsol construit de dumneavoastră"
+
+msgid "the company details"
+msgstr "datele firmei"
+
+msgid "the defect claim form"
+msgstr "formularul de reclamație"
+
+msgid "the model withdrawal form, printable and as PDF"
+msgstr "modelul de formular de retragere, tipăribil și ca PDF"
+
+msgid "the online withdrawal form"
+msgstr "formularul de retragere online"
+
+msgid "— Choose a page —"
+msgstr "— Alegeți o pagină —"
+
+msgid ""
+"Found in %d place. Remove the link or replace it with the dispute resolution"
+" body that applies to you."
+msgid_plural ""
+"Found in %d places. Remove the link or replace it with the dispute "
+"resolution body that applies to you."
+msgstr[0] ""
+"Găsit într-un loc. Eliminați linkul sau înlocuiți-l cu organismul de "
+"soluționare a litigiilor care vi se aplică."
+msgstr[1] ""
+"Găsit în %d locuri. Eliminați linkurile sau înlocuiți-le cu organismul de "
+"soluționare a litigiilor care vi se aplică."
+msgstr[2] ""
+"Găsit în %d de locuri. Eliminați linkurile sau înlocuiți-le cu organismul de"
+" soluționare a litigiilor care vi se aplică."
+
+msgid "Button and link text"
+msgstr "Textul butonului și al linkului"
+
+msgid ""
+"Empty uses the default wording in the language of the notice (in Romanian: "
+"\"Retragere din contract\"). The law accepts any other clear wording."
+msgstr ""
+"Gol = se folosește formularea implicită, în limba anunțului (în română: "
+"„Retragere din contract”). Legea acceptă orice altă formulare clară."

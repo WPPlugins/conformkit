@@ -202,40 +202,39 @@ class ConformKit_Odr {
 		$last = get_option( self::OPTION );
 		$msg  = (string) get_transient( 'conformkit_odr_msg_' . get_current_user_id() );
 		delete_transient( 'conformkit_odr_msg_' . get_current_user_id() );
-		echo '<hr /><h2 id="conformkit-odr">' . esc_html__( 'Old EU online dispute resolution (ODR) link', 'conformkit' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'The EU ODR platform (ec.europa.eu/consumers/odr) was closed on 20 July 2025 (Regulation (EU) 2024/3228), so links to it lead nowhere. This check looks for them in your pages, posts, products, Elementor content, menus and widgets. It only runs when you click the button.', 'conformkit' ) . '</p>';
-		if ( '' !== $msg ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html( $msg ) . '</p></div>';
-		}
+		echo '<div class="ck-split ck-split--end"><div class="ck-stack"><h3>' . esc_html__( 'Old EU online dispute resolution (ODR) link', 'conformkit' ) . '</h3>';
+		echo '<p class="ck-muted">' . esc_html__( 'The EU ODR platform (ec.europa.eu/consumers/odr) was closed on 20 July 2025 (Regulation (EU) 2024/3228), so links to it lead nowhere. This check looks for them in your pages, posts, products, Elementor content, menus and widgets. It only runs when you click the button.', 'conformkit' ) . '</p></div>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::SCAN ) . '">';
 		wp_nonce_field( self::SCAN );
-		submit_button( __( 'Check for the old ODR link', 'conformkit' ), 'secondary', 'submit', false );
-		echo '</form>';
+		echo '<button type="submit" class="button ck-btn">' . ConformKit_Admin_UI::icon( 'search' ) . esc_html__( 'Check for the old ODR link', 'conformkit' ) . '</button></form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
+		if ( '' !== $msg ) {
+			echo '<div class="ck-alert ck-alert--err" role="note">' . ConformKit_Admin_UI::icon( 'alert' ) . '<p>' . esc_html( $msg ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
+		}
 		if ( ! is_array( $last ) ) {
 			return;
 		}
-		/* translators: %s: date and time */
-		echo '<p>' . esc_html( sprintf( __( 'Last check: %s.', 'conformkit' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ) ) ) . ' ';
 		$hits = isset( $last['hits'] ) ? (array) $last['hits'] : array();
+		/* translators: %s: date and time */
+		$when = sprintf( __( 'Last check: %s.', 'conformkit' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ) );
 		if ( ! $hits ) {
-			echo '<strong>' . esc_html__( 'No link to the old ODR platform found.', 'conformkit' ) . '</strong></p>';
+			echo '<div class="ck-alert ck-alert--ok" role="note">' . ConformKit_Admin_UI::icon( 'check' ) . '<p>' . esc_html( $when ) . ' <strong>' . esc_html__( 'No link to the old ODR platform found.', 'conformkit' ) . '</strong></p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
 			return;
 		}
 		/* translators: %d: number of places */
-		echo '<strong>' . esc_html( sprintf( _n( 'Found in %d place. Remove the link or replace it with the dispute resolution body that applies to you.', 'Found in %d places. Remove the link or replace it with the dispute resolution body that applies to you.', count( $hits ), 'conformkit' ), count( $hits ) ) ) . '</strong></p>';
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th scope="col">' . esc_html__( 'Where', 'conformkit' ) . '</th><th scope="col">' . esc_html__( 'Title', 'conformkit' ) . '</th><th scope="col">' . esc_html__( 'Action', 'conformkit' ) . '</th></tr></thead><tbody>';
+		echo '<div class="ck-alert ck-alert--warn" role="note">' . ConformKit_Admin_UI::icon( 'alert' ) . '<p>' . esc_html( $when ) . ' <strong>' . esc_html( sprintf( _n( 'Found in %d place. Remove the link or replace it with the dispute resolution body that applies to you.', 'Found in %d places. Remove the link or replace it with the dispute resolution body that applies to you.', count( $hits ), 'conformkit' ), count( $hits ) ) ) . '</strong></p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
+		echo '<div class="ck-scroll ck-framed"><table class="ck-table" style="min-width:640px"><thead><tr><th scope="col">' . esc_html__( 'Where', 'conformkit' ) . '</th><th scope="col">' . esc_html__( 'Title', 'conformkit' ) . '</th><th scope="col">' . esc_html__( 'Action', 'conformkit' ) . '</th></tr></thead><tbody>';
 		foreach ( $hits as $hit ) {
-			echo '<tr><td>' . esc_html( self::type_label( $hit['type'] ) ) . '</td><td>' . esc_html( '' !== (string) $hit['title'] ? $hit['title'] : '#' . $hit['id'] ) . '</td><td>';
+			echo '<tr><td><span class="ck-pill ck-pill--muted">' . esc_html( self::type_label( $hit['type'] ) ) . '</span></td><td>' . esc_html( '' !== (string) $hit['title'] ? $hit['title'] : '#' . $hit['id'] ) . '</td><td><div class="ck-actions">';
 			if ( $hit['edit'] ) {
 				echo '<a class="button button-small" href="' . esc_url( $hit['edit'] ) . '">' . esc_html__( 'Edit', 'conformkit' ) . '</a> ';
 			}
 			if ( 'content' === $hit['type'] && current_user_can( 'edit_post', (int) $hit['id'] ) ) {
 				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline"><input type="hidden" name="action" value="' . esc_attr( self::FIX ) . '"><input type="hidden" name="post" value="' . esc_attr( (string) $hit['id'] ) . '">';
 				wp_nonce_field( self::FIX . '_' . $hit['id'] );
-				echo '<button type="submit" class="button button-small">' . esc_html__( 'Remove the link (keep the text)', 'conformkit' ) . '</button></form>';
+				echo '<button type="submit" class="button button-primary button-small">' . esc_html__( 'Remove the link (keep the text)', 'conformkit' ) . '</button></form>';
 			}
-			echo '</td></tr>';
+			echo '</div></td></tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 	}
 }

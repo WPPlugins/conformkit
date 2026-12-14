@@ -72,27 +72,29 @@ class ConformKit_Withdrawal_Admin {
 		$rows   = self::rows( self::PER_PAGE, ( $paged - 1 ) * self::PER_PAGE );
 		$export = wp_nonce_url( admin_url( 'admin-post.php?action=conformkit_export' ), 'conformkit_export' );
 		?>
-		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Withdrawals', 'conformkit' ); ?></h1>
-			<?php if ( $total ) : ?>
-				<a href="<?php echo esc_url( $export ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'conformkit' ); ?></a>
-			<?php endif; ?>
-			<hr class="wp-header-end">
-
-			<table class="widefat striped">
+		<?php
+		ConformKit_Admin_UI::open(
+			self::SLUG,
+			__( 'Withdrawals', 'conformkit' ),
+			$total ? ConformKit_Admin_UI::link_button( $export, __( 'Export CSV', 'conformkit' ) ) : '',
+			__( 'Withdrawal statements sent by customers, newest first.', 'conformkit' ),
+			__( 'Requests', 'conformkit' )
+		);
+		?>
+			<div class="ck-card ck-card--table">
+			<table class="ck-table">
 				<thead>
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Submitted on', 'conformkit' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Order', 'conformkit' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Name of consumer', 'conformkit' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Email', 'conformkit' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Customer', 'conformkit' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Goods', 'conformkit' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Period', 'conformkit' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="6"><?php esc_html_e( 'No withdrawals yet.', 'conformkit' ); ?></td></tr>
+					<tr><td colspan="5" class="ck-empty"><?php esc_html_e( 'No withdrawals yet.', 'conformkit' ); ?></td></tr>
 				<?php endif; ?>
 				<?php foreach ( $rows as $row ) : ?>
 					<?php $order = function_exists( 'wc_get_order' ) && $row['order_id'] ? wc_get_order( (int) $row['order_id'] ) : null; ?>
@@ -105,14 +107,14 @@ class ConformKit_Withdrawal_Admin {
 								#<?php echo esc_html( $row['order_number'] ); ?>
 							<?php endif; ?>
 						</td>
-						<td><?php echo esc_html( $row['customer_name'] ); ?></td>
-						<td><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></td>
+						<td><span class="ck-person"><?php echo ConformKit_Admin_UI::avatar( $row['customer_name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?><span><strong><?php echo esc_html( $row['customer_name'] ); ?></strong><a href="mailto:<?php echo esc_attr( $row['email'] ); ?>"><?php echo esc_html( $row['email'] ); ?></a></span></span></td>
 						<td><?php echo nl2br( esc_html( $row['items'] ) ); ?><?php echo 'partial' === $row['note'] ? ' <em>(' . esc_html__( 'partial', 'conformkit' ) . ')</em>' : ''; ?></td>
-						<td><?php echo $row['late'] ? '<strong>' . esc_html__( 'Late', 'conformkit' ) . '</strong>' : esc_html__( 'In time', 'conformkit' ); ?></td>
+						<td><?php echo $row['late'] ? '<span class="ck-status ck-status--err">' . esc_html__( 'Late', 'conformkit' ) . '</span>' : '<span class="ck-status ck-status--ok">' . esc_html__( 'In time', 'conformkit' ) . '</span>'; ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			</div>
 			<?php
 			$pages = (int) ceil( $total / self::PER_PAGE );
 			if ( $pages > 1 ) {
@@ -129,9 +131,7 @@ class ConformKit_Withdrawal_Admin {
 				);
 				echo '</div></div>';
 			}
-			?>
-		</div>
-		<?php
+			ConformKit_Admin_UI::close();
 	}
 
 	/**

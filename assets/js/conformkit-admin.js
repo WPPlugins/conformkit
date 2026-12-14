@@ -59,3 +59,157 @@
 		} );
 	}
 } )();
+
+/* ACSD - Tabs of the main page: one form, panels switched here; the referer keeps the tab after saving. */
+( function () {
+	'use strict';
+
+	var nav = document.querySelector( '[data-ck-tabs]' );
+	if ( ! nav ) {
+		return;
+	}
+	var tabs    = nav.querySelectorAll( '[data-ck-tab]' );
+	var panels  = document.querySelectorAll( '[data-ck-panel]' );
+	var referer = document.querySelector( '#conformkit-settings-form input[name="_wp_http_referer"]' );
+	var save    = document.querySelector( '.ck-save' );
+
+	function show( name, push ) {
+		for ( var i = 0; i < panels.length; i++ ) {
+			panels[ i ].hidden = panels[ i ].getAttribute( 'data-ck-panel' ) !== name;
+		}
+		for ( var j = 0; j < tabs.length; j++ ) {
+			if ( tabs[ j ].getAttribute( 'data-ck-tab' ) === name ) {
+				tabs[ j ].setAttribute( 'aria-current', 'page' );
+			} else {
+				tabs[ j ].removeAttribute( 'aria-current' );
+			}
+		}
+		if ( save ) {
+			save.hidden = 'advanced' === name;
+		}
+		var url = new URL( window.location.href );
+		url.searchParams.set( 'tab', name );
+		url.searchParams.delete( 'settings-updated' );
+		if ( push && window.history.replaceState ) {
+			window.history.replaceState( null, '', url );
+		}
+		if ( referer ) {
+			referer.value = url.pathname + url.search;
+		}
+	}
+
+	for ( var k = 0; k < tabs.length; k++ ) {
+		tabs[ k ].addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			show( this.getAttribute( 'data-ck-tab' ), true );
+		} );
+	}
+
+	// ACSD - Dot on a tab with unsaved changes.
+	for ( var p = 0; p < panels.length; p++ ) {
+		panels[ p ].addEventListener( 'change', function () {
+			var tab = nav.querySelector( '[data-ck-tab="' + this.getAttribute( 'data-ck-panel' ) + '"]' );
+			if ( tab ) {
+				tab.classList.add( 'is-dirty' );
+			}
+		} );
+	}
+
+	var current = nav.querySelector( '[data-ck-tab][aria-current]' );
+	show( current ? current.getAttribute( 'data-ck-tab' ) : 'display', false );
+} )();
+
+/* ACSD - Live preview of a placement: follows the "How it looks" select. */
+( function () {
+	'use strict';
+
+	var selects = document.querySelectorAll( '[data-ck-mode]' );
+	for ( var i = 0; i < selects.length; i++ ) {
+		selects[ i ].addEventListener( 'change', function () {
+			var box = document.querySelector( '[data-ck-preview="' + this.getAttribute( 'data-ck-mode' ) + '"]' );
+			if ( box ) {
+				box.setAttribute( 'data-mode', this.value );
+			}
+		} );
+	}
+} )();
+
+/* ACSD - Copy buttons for shortcodes. */
+( function () {
+	'use strict';
+
+	var l10n = window.conformkitAdmin || { copied: 'Copied', copy: 'Copy' };
+
+	document.addEventListener( 'click', function ( e ) {
+		var btn = e.target.closest ? e.target.closest( '[data-ck-copy]' ) : null;
+		if ( ! btn ) {
+			return;
+		}
+		var text  = btn.getAttribute( 'data-ck-copy' );
+		var label = btn.querySelector( '[data-ck-copy-label]' );
+		function done() {
+			btn.classList.add( 'is-copied' );
+			if ( label ) {
+				label.textContent = l10n.copied;
+			}
+			btn.setAttribute( 'title', l10n.copied );
+			window.setTimeout( function () {
+				btn.classList.remove( 'is-copied' );
+				if ( label ) {
+					label.textContent = l10n.copy;
+				}
+			}, 1600 );
+		}
+		function fallback() {
+			var area   = document.createElement( 'textarea' );
+			area.value = text;
+			area.setAttribute( 'readonly', '' );
+			area.style.position = 'fixed';
+			area.style.opacity  = '0';
+			document.body.appendChild( area );
+			area.select();
+			try {
+				document.execCommand( 'copy' );
+				done();
+			} catch ( err ) {}
+			document.body.removeChild( area );
+		}
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( text ).then( done, fallback );
+			return;
+		}
+		fallback();
+	} );
+} )();
+
+/* ACSD - "Add page" adds one more address field (up to data-max); "Preview" opens its details. */
+( function () {
+	'use strict';
+
+	document.addEventListener( 'click', function ( e ) {
+		var add = e.target.closest ? e.target.closest( '[data-ck-add-url]' ) : null;
+		if ( add ) {
+			var box = add.form ? add.form.querySelector( '[data-ck-urls]' ) : null;
+			if ( ! box ) {
+				return;
+			}
+			var max    = parseInt( box.getAttribute( 'data-max' ) || '10', 10 );
+			var fields = box.querySelectorAll( 'input' );
+			if ( fields.length >= max ) {
+				return;
+			}
+			var field   = fields[ fields.length - 1 ].cloneNode( false );
+			field.value = '';
+			box.appendChild( field );
+			field.focus();
+			return;
+		}
+		var open = e.target.closest ? e.target.closest( '[data-ck-open]' ) : null;
+		if ( open ) {
+			var target = document.getElementById( open.getAttribute( 'data-ck-open' ) );
+			if ( target && 'DETAILS' === target.tagName ) {
+				target.open = true;
+			}
+		}
+	} );
+} )();

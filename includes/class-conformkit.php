@@ -26,6 +26,7 @@ class ConformKit {
 		add_action( 'admin_menu', array( 'ConformKit_Settings', 'menu' ) );
 		add_action( 'admin_init', array( 'ConformKit_Settings', 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( 'ConformKit_Settings', 'enqueue' ) );
+		add_filter( 'admin_body_class', array( 'ConformKit_Admin_UI', 'body_class' ) );
 		add_action( 'admin_notices', array( 'ConformKit_Settings', 'admin_notice' ) );
 		ConformKit_Odr::init();
 		ConformKit_Anpc::init();
