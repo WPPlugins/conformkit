@@ -105,14 +105,38 @@
 		} );
 	}
 
-	// ACSD - Dot on a tab with unsaved changes.
+	// ACSD - Dot on a tab with unsaved changes (+ text for screen readers).
+	var l10n = window.conformkitAdmin || {};
 	for ( var p = 0; p < panels.length; p++ ) {
 		panels[ p ].addEventListener( 'change', function () {
 			var tab = nav.querySelector( '[data-ck-tab="' + this.getAttribute( 'data-ck-panel' ) + '"]' );
-			if ( tab ) {
+			if ( tab && ! tab.classList.contains( 'is-dirty' ) ) {
 				tab.classList.add( 'is-dirty' );
+				var sr = document.createElement( 'span' );
+				sr.className   = 'screen-reader-text';
+				sr.textContent = ' ' + ( l10n.unsaved || 'unsaved changes' );
+				tab.appendChild( sr );
 			}
 		} );
+	}
+
+	// ACSD - An invalid field in a hidden panel or box: show it, so the browser can report it (else Save does nothing).
+	var form = document.getElementById( 'conformkit-settings-form' );
+	if ( form ) {
+		form.addEventListener( 'invalid', function ( e ) {
+			var el    = e.target;
+			var panel = el.closest ? el.closest( '[data-ck-panel]' ) : null;
+			if ( panel && panel.hidden ) {
+				show( panel.getAttribute( 'data-ck-panel' ), true );
+			}
+			var box = el.parentNode;
+			while ( box && box !== form ) {
+				if ( box.hidden ) {
+					box.hidden = false;
+				}
+				box = box.parentNode;
+			}
+		}, true );
 	}
 
 	var current = nav.querySelector( '[data-ck-tab][aria-current]' );

@@ -40,6 +40,7 @@ class ConformKit_Settings {
 			array(
 				'copied' => __( 'Copied', 'conformkit' ),
 				'copy'   => __( 'Copy', 'conformkit' ),
+				'unsaved' => __( 'unsaved changes', 'conformkit' ),
 			)
 		);
 		wp_enqueue_style( 'conformkit-admin', CONFORMKIT_URL . 'assets/css/conformkit-admin.css', array(), CONFORMKIT_VERSION );

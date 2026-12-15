@@ -1,92 +1,110 @@
 # Copyright (C) 2026 Andrea Creative Soft Design
-# This file is distributed under the GPL-2.0-or-later.
+# This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: ConformKit – EU Legal Guarantee Notice 0.5.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/trunk\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"Project-Id-Version: ConformKit 0.7.1\n"
+"Report-Msgid-Bugs-To: https://conformkit.eu\n"
+"POT-Creation-Date: 2026-12-14T19:15:42+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T17:42:14+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"Language-Team: ACSD\n"
 "X-Domain: conformkit\n"
 
-#. Plugin Name of the plugin
-#: conformkit.php
-msgid "ConformKit – EU Legal Guarantee Notice"
+#: includes/class-conformkit-admin-ui.php:21 includes/class-conformkit-settings.php:384
+msgid "General"
 msgstr ""
 
-#. Plugin URI of the plugin
-#: conformkit.php
-msgid "https://andreacreative.ro/conformkit/"
+#: includes/class-conformkit-admin-ui.php:22 includes/class-conformkit-settings.php:457 includes/class-conformkit-shop-settings.php:518
+msgid "Display"
 msgstr ""
 
-#. Description of the plugin
-#: conformkit.php
-msgid "EU consumer rules for shops: the harmonised legal guarantee notice in every EU language, the GARAN durability label, the withdrawal button, the lowest price of the last 30 days and a defect claim form."
+#: includes/class-conformkit-admin-ui.php:23 includes/class-conformkit-settings.php:531
+msgid "Country rules"
 msgstr ""
 
-#. Author of the plugin
-#: conformkit.php
-msgid "Andrea Creative Soft Design"
+#: includes/class-conformkit-admin-ui.php:93
+msgid "Official files missing"
 msgstr ""
 
-#. Author URI of the plugin
-#: conformkit.php
-msgid "https://andreacreative.ro"
+#: includes/class-conformkit-admin-ui.php:100
+msgid "Shown in English: a language file is missing"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:122
-msgid "ANPC - Alternative dispute resolution (SAL)"
-msgstr ""
-
-#: includes/class-conformkit-anpc.php:147
-msgid "The SAL pictogram is switched on but no image is chosen, so nothing is shown. Download the pictogram from anpc.ro and choose it below."
-msgstr ""
-
-#. translators: 1: width, 2: height
-#: includes/class-conformkit-anpc.php:152
+#. translators: %d: number of languages
+#: includes/class-conformkit-admin-ui.php:111
 #, php-format
-msgid "The chosen image is %1$d x %2$d pixels; the ANPC pictogram is 250 x 50. It is shown at 250 x 50; check that it is the official file."
+msgid "Official files installed · %d languages · Showing:"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:168
-msgid "Romania: ANPC SAL pictogram"
+#. translators: %s: version
+#: includes/class-conformkit-admin-ui.php:129
+#, php-format
+msgid "EU legal guarantee and shop compliance · %s"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:171
-#: includes/class-conformkit-mediator.php:146
-msgid "Off"
+#: includes/class-conformkit-admin-ui.php:142
+msgid "Documentation"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:172
-#: includes/class-conformkit-mediator.php:147
-msgid "In the footer"
+#: includes/class-conformkit-admin-ui.php:157 includes/class-conformkit-product.php:146 includes/class-conformkit-settings.php:54 includes/class-conformkit-settings.php:55
+msgid "ConformKit"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:175
-msgid "Choose the ANPC SAL pictogram"
+#: includes/class-conformkit-admin-ui.php:167
+msgid "Save changes"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:175
-msgid "Choose image"
+#: includes/class-conformkit-admin-ui.php:205 includes/class-conformkit-settings.php:540
+msgid "Advanced"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:176
-msgid "Remove"
+#: includes/class-conformkit-admin-ui.php:214
+msgid "ConformKit sections"
 msgstr ""
 
-#: includes/class-conformkit-anpc.php:182
-msgid "For shops selling to consumers in Romania. Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. Download the official pictogram from anpc.ro, upload it to the Media Library and choose it here. ConformKit adds the link; it does not draw or change the image."
+#: includes/class-conformkit-admin-ui.php:224
+msgid "open"
+msgstr ""
+
+#: includes/class-conformkit-admin-ui.php:243
+#, php-format
+msgid "Copy %s"
 msgstr ""
 
 #. translators: %s: shortcode
-#: includes/class-conformkit-anpc.php:187
+#: includes/class-conformkit-admin-ui.php:244 includes/class-conformkit-settings.php:42 includes/class-conformkit-shop-settings.php:615
+msgid "Copy"
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:86
+msgid "ANPC - Alternative dispute resolution (SAL)"
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:111
+msgid "Romania: ANPC SAL pictogram"
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:112
+msgid "For shops selling to consumers in Romania. Order ANPC 270/2026."
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:118
+msgid "Show the SAL pictogram in the footer"
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:125
+msgid "Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. ConformKit includes the pictogram and adds the link. Use the shortcode to place it yourself, for example in an Elementor footer."
+msgstr ""
+
+#: includes/class-conformkit-anpc.php:129
+msgid "In Elementor, use the widget \"ANPC SAL pictogram (Romania)\" from the ConformKit group; in the block editor, the block with the same name."
+msgstr ""
+
+#. translators: %s: "ConformKit Pro" as a link
+#: includes/class-conformkit-anpc.php:133
 #, php-format
-msgid "To place it yourself (for example in an Elementor footer), use %s."
+msgid "%s adds an Elementor widget and a block for the pictogram."
 msgstr ""
 
 #: includes/class-conformkit-claim.php:46
@@ -109,9 +127,7 @@ msgstr ""
 msgid "Report a defect"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:147
-#: includes/class-conformkit-withdrawal.php:258
-#: includes/class-conformkit-withdrawal.php:336
+#: includes/class-conformkit-claim.php:147 includes/class-conformkit-withdrawal.php:325 includes/class-conformkit-withdrawal.php:444
 msgid "This page expired. Please fill in the form again."
 msgstr ""
 
@@ -119,14 +135,11 @@ msgstr ""
 msgid "Please fill in every required field."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:160
-#: includes/class-conformkit-withdrawal.php:272
+#: includes/class-conformkit-claim.php:160 includes/class-conformkit-withdrawal.php:347 includes/class-conformkit-withdrawal.php:380
 msgid "Too many attempts. Please try again in 15 minutes."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:167
-#: includes/class-conformkit-withdrawal.php:279
-#: includes/class-conformkit-withdrawal.php:345
+#: includes/class-conformkit-claim.php:167 includes/class-conformkit-withdrawal.php:387 includes/class-conformkit-withdrawal.php:453
 msgid "No order matches this order number and email address."
 msgstr ""
 
@@ -134,198 +147,193 @@ msgstr ""
 msgid "A claim for this order was received in the last 24 hours. We will answer it by email."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:179
-#: includes/class-conformkit-withdrawal.php:354
+#: includes/class-conformkit-claim.php:179 includes/class-conformkit-withdrawal.php:470
 msgid "The request could not be saved. Please try again or contact us by email."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:261
+#: includes/class-conformkit-claim.php:267
 msgid "ConformKit: the customer reported a defect under the legal guarantee."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:284
-#: includes/class-conformkit-claim.php:371
-#: includes/class-conformkit-privacy.php:86
-#: includes/class-conformkit-privacy.php:118
-#: includes/class-conformkit-withdrawal.php:632
-#: includes/class-conformkit-withdrawal.php:740
+#: includes/class-conformkit-claim.php:290 includes/class-conformkit-claim.php:377 includes/class-conformkit-privacy.php:86 includes/class-conformkit-privacy.php:118 includes/class-conformkit-withdrawal.php:843 includes/class-conformkit-withdrawal.php:953
 msgid "Order number"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:285
-#: includes/class-conformkit-claim.php:461
-#: includes/class-conformkit-privacy.php:87
-#: includes/class-conformkit-privacy.php:119
-#: includes/class-conformkit-withdrawal-admin.php:87
-#: includes/class-conformkit-withdrawal.php:638
+#: includes/class-conformkit-claim.php:291 includes/class-conformkit-privacy.php:87 includes/class-conformkit-privacy.php:119 includes/class-conformkit-withdrawal.php:850
 msgid "Name of consumer"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:286
-#: includes/class-conformkit-company.php:46
-#: includes/class-conformkit-privacy.php:88
-#: includes/class-conformkit-privacy.php:120
-#: includes/class-conformkit-shop-settings.php:452
-#: includes/class-conformkit-withdrawal-admin.php:88
-#: includes/class-conformkit-withdrawal.php:642
+#: includes/class-conformkit-claim.php:292 includes/class-conformkit-company.php:46 includes/class-conformkit-privacy.php:88 includes/class-conformkit-privacy.php:120 includes/class-conformkit-shop-settings.php:573 includes/class-conformkit-withdrawal.php:854
 msgid "Email"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:287
-#: includes/class-conformkit-claim.php:373
-#: includes/class-conformkit-claim.php:462
-#: includes/class-conformkit-privacy.php:121
+#: includes/class-conformkit-claim.php:293 includes/class-conformkit-claim.php:379 includes/class-conformkit-claim.php:472 includes/class-conformkit-privacy.php:121
 msgid "Product"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:288
-#: includes/class-conformkit-claim.php:374
-#: includes/class-conformkit-privacy.php:122
+#: includes/class-conformkit-claim.php:294 includes/class-conformkit-claim.php:380 includes/class-conformkit-privacy.php:122
 msgid "Defect noticed on"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:289
-#: includes/class-conformkit-claim.php:463
-#: includes/class-conformkit-privacy.php:123
+#: includes/class-conformkit-claim.php:295 includes/class-conformkit-claim.php:473 includes/class-conformkit-privacy.php:123
 msgid "Defect"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:290
-#: includes/class-conformkit-claim.php:464
-#: includes/class-conformkit-privacy.php:124
+#: includes/class-conformkit-claim.php:296 includes/class-conformkit-claim.php:474 includes/class-conformkit-privacy.php:124
 msgid "Remedy asked for"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:291
-#: includes/class-conformkit-claim.php:459
-#: includes/class-conformkit-privacy.php:92
-#: includes/class-conformkit-privacy.php:125
-#: includes/class-conformkit-withdrawal-admin.php:85
-#: includes/class-conformkit-withdrawal.php:644
+#: includes/class-conformkit-claim.php:297 includes/class-conformkit-claim.php:469 includes/class-conformkit-privacy.php:92 includes/class-conformkit-privacy.php:125 includes/class-conformkit-withdrawal-admin.php:88 includes/class-conformkit-withdrawal.php:856
 msgid "Submitted on"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-conformkit-claim.php:311
+#: includes/class-conformkit-claim.php:317
 #, php-format
 msgid "Defect claim received – order %s"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:312
+#. translators: %s: order number
+#: includes/class-conformkit-claim.php:318
 msgid "We received your claim"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:312
+#. translators: %s: order number
+#: includes/class-conformkit-claim.php:318
 msgid "We received your claim under the legal guarantee of conformity. Its content is below."
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-conformkit-claim.php:319
+#: includes/class-conformkit-claim.php:325
 #, php-format
 msgid "New defect claim – order %s"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:320
+#. translators: %s: order number
+#: includes/class-conformkit-claim.php:326
 msgid "New defect claim"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:337
+#: includes/class-conformkit-claim.php:343
 msgid "Your claim was received."
 msgstr ""
 
 #. translators: %s: email address
-#: includes/class-conformkit-claim.php:339
+#: includes/class-conformkit-claim.php:345
 #, php-format
 msgid "A confirmation was sent to %s."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:367
+#: includes/class-conformkit-claim.php:373
 msgid "Report a product that is faulty or not as described. Under the legal guarantee of conformity you can ask for repair or replacement, and in some cases a price reduction or a refund."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:370
-#: includes/class-conformkit-withdrawal.php:736
+#: includes/class-conformkit-claim.php:376 includes/class-conformkit-withdrawal.php:948
 msgid "Your name"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:372
-#: includes/class-conformkit-withdrawal.php:744
+#: includes/class-conformkit-claim.php:378 includes/class-conformkit-withdrawal.php:957
 msgid "Email address used for the order"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:385
+#: includes/class-conformkit-claim.php:391
 msgid "What is wrong with the product?"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:389
+#: includes/class-conformkit-claim.php:395
 msgid "What would you like us to do?"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:401
+#: includes/class-conformkit-claim.php:407
 msgid "Send the claim"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:414
-#: includes/class-conformkit-claim.php:415
-#: includes/class-conformkit-claim.php:452
+#: includes/class-conformkit-claim.php:420 includes/class-conformkit-claim.php:421 includes/class-conformkit-claim.php:460
 msgid "Claims"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:454
-#: includes/class-conformkit-withdrawal-admin.php:78
+#: includes/class-conformkit-claim.php:461 includes/class-conformkit-withdrawal-admin.php:79
 msgid "Export CSV"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:460
-#: includes/class-conformkit-withdrawal-admin.php:86
+#: includes/class-conformkit-claim.php:462
+msgid "Defect claims under the legal guarantee, newest first."
+msgstr ""
+
+#: includes/class-conformkit-claim.php:463 includes/class-conformkit-withdrawal-admin.php:81
+msgid "Requests"
+msgstr ""
+
+#: includes/class-conformkit-claim.php:470 includes/class-conformkit-withdrawal-admin.php:89
 msgid "Order"
 msgstr ""
 
-#: includes/class-conformkit-claim.php:468
+#: includes/class-conformkit-claim.php:471 includes/class-conformkit-withdrawal-admin.php:90
+msgid "Customer"
+msgstr ""
+
+#: includes/class-conformkit-claim.php:478
 msgid "No claims yet."
 msgstr ""
 
-#: includes/class-conformkit-claim.php:515
-#: includes/class-conformkit-odr.php:141
-#: includes/class-conformkit-odr.php:163
-#: includes/class-conformkit-shop-settings.php:330
-#: includes/class-conformkit-withdrawal-admin.php:144
+#: includes/class-conformkit-claim.php:524 includes/class-conformkit-odr.php:141 includes/class-conformkit-odr.php:163 includes/class-conformkit-shop-settings.php:349 includes/class-conformkit-withdrawal-admin.php:144
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/class-conformkit-company.php:39
-#: includes/class-conformkit-shop-settings.php:447
+#: includes/class-conformkit-company.php:39 includes/class-conformkit-shop-settings.php:568
 msgid "Company name"
 msgstr ""
 
-#: includes/class-conformkit-company.php:40
-#: includes/class-conformkit-shop-settings.php:448
+#: includes/class-conformkit-company.php:40 includes/class-conformkit-shop-settings.php:569
 msgid "Tax ID (CUI)"
 msgstr ""
 
-#: includes/class-conformkit-company.php:41
-#: includes/class-conformkit-shop-settings.php:449
+#: includes/class-conformkit-company.php:41 includes/class-conformkit-shop-settings.php:570
 msgid "Trade register number"
 msgstr ""
 
-#: includes/class-conformkit-company.php:42
-#: includes/class-conformkit-shop-settings.php:462
+#: includes/class-conformkit-company.php:42 includes/class-conformkit-shop-settings.php:583
 msgid "Registered office"
 msgstr ""
 
-#: includes/class-conformkit-company.php:43
-#: includes/class-conformkit-shop-settings.php:466
+#: includes/class-conformkit-company.php:43 includes/class-conformkit-shop-settings.php:587
 msgid "Return address"
 msgstr ""
 
-#: includes/class-conformkit-company.php:44
-#: includes/class-conformkit-shop-settings.php:450
+#: includes/class-conformkit-company.php:44 includes/class-conformkit-shop-settings.php:571
 msgid "Share capital"
 msgstr ""
 
-#: includes/class-conformkit-company.php:45
-#: includes/class-conformkit-shop-settings.php:451
+#: includes/class-conformkit-company.php:45 includes/class-conformkit-shop-settings.php:572
 msgid "Phone"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:31 includes/class-conformkit-elementor-withdrawal-link.php:59
+msgid "Withdrawal link"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:64
+msgid "Shows \"Withdraw from contract here\" (official wording, in the language of the notice), linked to the withdrawal page set under ConformKit. If you place it here, turn off its footer switch there so it does not appear twice."
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:78
+msgid "Alignment"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:89
+msgid "Link"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:103
+msgid "Colour"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:111
+msgid "Hover colour"
+msgstr ""
+
+#: includes/class-conformkit-elementor-withdrawal-link.php:125
+msgid "Turn on the withdrawal button and choose its page under ConformKit to show the link."
 msgstr ""
 
 #. translators: 1: years, 2: producer, 3: model
@@ -334,47 +342,70 @@ msgstr ""
 msgid "GARAN label: producer guarantee of durability of %1$d years, %2$s, model %3$s"
 msgstr ""
 
-#: includes/class-conformkit-garan.php:283
+#: includes/class-conformkit-garan.php:287
 msgid "Show the full GARAN label"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:96
-#: includes/class-conformkit-mediator.php:163
+#: includes/class-conformkit-garan.php:289
+msgid "GARAN label"
+msgstr ""
+
+#: includes/class-conformkit-garan.php:290 includes/class-conformkit-notice.php:351
+msgid "Close"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:113 includes/class-conformkit-mediator.php:189
 msgid "Consumer mediator"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:127
+#: includes/class-conformkit-mediator.php:144
 msgid "The mediator block is switched on but the mediator name or website is missing, so nothing is shown."
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:143
+#: includes/class-conformkit-mediator.php:162
 msgid "France: consumer mediator"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:150
+#: includes/class-conformkit-mediator.php:163
+msgid "For shops selling to consumers in France."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:167
+msgid "Use a consumer mediator"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:172
+msgid "Show in the footer"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:176
 msgid "Mediator name"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:154
+#: includes/class-conformkit-mediator.php:180
 msgid "Postal address"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:158
+#: includes/class-conformkit-mediator.php:184
 msgid "Mediator website"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:162
+#: includes/class-conformkit-mediator.php:188
 msgid "Label (optional)"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:169
-msgid "For shops selling to consumers in France. The French Consumer Code (articles L.616-1 and R.616-1) asks the trader to show the details of its consumer mediator visibly on its website, including the mediator's website address. Enter the mediator you signed up with (the official list is on economie.gouv.fr/mediation-conso). On a French site you may want the label \"Médiateur de la consommation\". ConformKit shows only what you enter."
+#: includes/class-conformkit-mediator.php:199
+msgid "The French Consumer Code (articles L.616-1 and R.616-1) asks the trader to show the details of its consumer mediator visibly on its website, including the mediator's website address. Enter the mediator you signed up with (the official list is on economie.gouv.fr/mediation-conso). On a French site you may want the label \"Médiateur de la consommation\". ConformKit shows only what you enter. Use the shortcode to place it yourself, for example on your terms page or in an Elementor footer."
 msgstr ""
 
-#. translators: %s: shortcode
-#: includes/class-conformkit-mediator.php:174
+#: includes/class-conformkit-mediator.php:203
+msgid "In Elementor, use the widget \"Consumer mediator (France)\" from the ConformKit group; in the block editor, the block with the same name."
+msgstr ""
+
+#. translators: %s: "ConformKit Pro" as a link
+#: includes/class-conformkit-mediator.php:207
 #, php-format
-msgid "To place it yourself (for example on your terms page or in an Elementor footer), use %s."
+msgid "%s adds an Elementor widget and a block for the mediator details."
 msgstr ""
 
 #: includes/class-conformkit-model-form.php:119
@@ -385,37 +416,28 @@ msgstr ""
 msgid "Print the form"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:68
-#: includes/class-conformkit-settings.php:219
+#: includes/class-conformkit-notice.php:68 includes/class-conformkit-settings.php:230
 msgid "ConformKit: the official Commission files are not installed yet. Open ConformKit in the admin menu."
 msgstr ""
 
-#: includes/class-conformkit-notice.php:91
-#: includes/class-conformkit-notice.php:348
-#: includes/class-conformkit-notice.php:354
+#: includes/class-conformkit-notice.php:91 includes/class-conformkit-notice.php:348 includes/class-conformkit-notice.php:354
 msgid "Harmonised notice on the legal guarantee of conformity"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:103
-#: includes/class-conformkit-notice.php:359
+#: includes/class-conformkit-notice.php:103 includes/class-conformkit-notice.php:359
 msgid "Official text of the regulation"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:248
-#: includes/class-conformkit-notice.php:393
+#: includes/class-conformkit-notice.php:248 includes/class-conformkit-notice.php:393 includes/class-conformkit-settings.php:485
 msgid "Legal guarantee"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:276
+#: includes/class-conformkit-notice.php:276 includes/class-conformkit-settings.php:487
 msgid "Your legal guarantee of conformity"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:291
+#: includes/class-conformkit-notice.php:291 includes/class-conformkit-settings.php:488
 msgid "Legal guarantee of conformity"
-msgstr ""
-
-#: includes/class-conformkit-notice.php:351
-msgid "Close"
 msgstr ""
 
 #: includes/class-conformkit-notice.php:357
@@ -458,7 +480,7 @@ msgstr ""
 msgid "The EU ODR platform (ec.europa.eu/consumers/odr) was closed on 20 July 2025 (Regulation (EU) 2024/3228), so links to it lead nowhere. This check looks for them in your pages, posts, products, Elementor content, menus and widgets. It only runs when you click the button."
 msgstr ""
 
-#: includes/class-conformkit-odr.php:212
+#: includes/class-conformkit-odr.php:209
 msgid "Check for the old ODR link"
 msgstr ""
 
@@ -468,35 +490,31 @@ msgstr ""
 msgid "Last check: %s."
 msgstr ""
 
-#: includes/class-conformkit-odr.php:221
+#. translators: %s: date and time
+#: includes/class-conformkit-odr.php:220
 msgid "No link to the old ODR platform found."
 msgstr ""
 
 #. translators: %d: number of places
 #: includes/class-conformkit-odr.php:225
-#, php-format
-msgid "Found in %d place. Remove the link or replace it with the dispute resolution body that applies to you."
-msgid_plural "Found in %d places. Remove the link or replace it with the dispute resolution body that applies to you."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-conformkit-odr.php:226
 msgid "Where"
 msgstr ""
 
-#: includes/class-conformkit-odr.php:226
+#. translators: %d: number of places
+#: includes/class-conformkit-odr.php:225
 msgid "Title"
 msgstr ""
 
-#: includes/class-conformkit-odr.php:226
+#. translators: %d: number of places
+#: includes/class-conformkit-odr.php:225
 msgid "Action"
 msgstr ""
 
-#: includes/class-conformkit-odr.php:230
+#: includes/class-conformkit-odr.php:229
 msgid "Edit"
 msgstr ""
 
-#: includes/class-conformkit-odr.php:235
+#: includes/class-conformkit-odr.php:234
 msgid "Remove the link (keep the text)"
 msgstr ""
 
@@ -520,13 +538,11 @@ msgstr ""
 msgid "Lowest price in the last 30 days: %s"
 msgstr ""
 
-#: includes/class-conformkit-privacy.php:29
-#: includes/class-conformkit-privacy.php:45
+#: includes/class-conformkit-privacy.php:29 includes/class-conformkit-privacy.php:45
 msgid "ConformKit withdrawal statements"
 msgstr ""
 
-#: includes/class-conformkit-privacy.php:33
-#: includes/class-conformkit-privacy.php:49
+#: includes/class-conformkit-privacy.php:33 includes/class-conformkit-privacy.php:49
 msgid "ConformKit defect claims"
 msgstr ""
 
@@ -558,15 +574,7 @@ msgstr ""
 msgid "Defect claims were kept as order records (WooCommerce > Settings > Accounts & Privacy: personal data is not removed from orders)."
 msgstr ""
 
-#: includes/class-conformkit-product.php:146
-#: includes/class-conformkit-settings.php:46
-#: includes/class-conformkit-settings.php:47
-#: includes/class-conformkit-settings.php:333
-msgid "ConformKit"
-msgstr ""
-
-#: includes/class-conformkit-product.php:162
-#: includes/class-conformkit-shop-settings.php:507
+#: includes/class-conformkit-product.php:162 includes/class-conformkit-settings.php:436 includes/class-conformkit-shop-settings.php:509
 msgid "GARAN durability label"
 msgstr ""
 
@@ -614,293 +622,405 @@ msgstr ""
 msgid "Warnings and safety information"
 msgstr ""
 
+#: includes/class-conformkit-settings.php:41
+msgid "Copied"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:43
+msgid "unsaved changes"
+msgstr ""
+
 #. translators: %s: the missing language(s), e.g. "Français (FR), Nederlands (NL)"
-#: includes/class-conformkit-settings.php:193
+#: includes/class-conformkit-settings.php:204
 #, php-format
 msgid "The notice is shown in English because the file for %s is missing. The regulation requires the language of the country where the goods are offered."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:230
+#: includes/class-conformkit-settings.php:241
 msgid "ConformKit: the notice page is not published, so the footer and checkout links are hidden."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:232
+#: includes/class-conformkit-settings.php:243
 msgid "Edit the page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:238
+#: includes/class-conformkit-settings.php:249
 msgid "ConformKit: the notice page is in the trash, so the footer and checkout links are hidden. Restore it, or choose your own page in ConformKit."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:240
+#: includes/class-conformkit-settings.php:251
 msgid "Open the trash"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:255
+#: includes/class-conformkit-settings.php:266
 msgid "Open ConformKit"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:270
+#: includes/class-conformkit-settings.php:280
 msgid "Go to the page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:271
+#: includes/class-conformkit-settings.php:281
 msgid "Open the notice in a popup"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:295
-msgid "Do not show"
+#: includes/class-conformkit-settings.php:284
+msgid "When clicked"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:296
+#: includes/class-conformkit-settings.php:313
 msgid "Text only"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:297
+#: includes/class-conformkit-settings.php:314
 msgid "Icon and text"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:298
+#: includes/class-conformkit-settings.php:315
 msgid "Icon only"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:318
+#: includes/class-conformkit-settings.php:325
+msgid "How it looks"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:335
+msgid "Preview:"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:354
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:337
+#: includes/class-conformkit-settings.php:373
 msgid "The official Commission files are missing."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:338
+#: includes/class-conformkit-settings.php:374
 msgid "Place them as assets/notices/<language>/notice.jpg before the notice can be displayed. ConformKit never draws its own version of the notice."
 msgstr ""
 
-#. translators: %1$d: number of languages, %2$s: the site's languages, e.g. "Français (FR), Nederlands (NL)"
-#: includes/class-conformkit-settings.php:350
-#, php-format
-msgid "Official files installed for %1$d languages. This site currently shows: %2$s."
+#: includes/class-conformkit-settings.php:384 includes/class-conformkit-settings.php:457 includes/class-conformkit-settings.php:531
+msgid "Legal guarantee notice"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:364
-msgid "Language"
+#: includes/class-conformkit-settings.php:384
+msgid "The official EU notice on the legal guarantee of conformity, shown on your site in the right language."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:367
-msgid "Follow the site language"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:374
-msgid "The notice must be in the language of the country where the goods are offered. WPML and Polylang are followed automatically."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:378
-msgid "Link in the footer"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:385
-msgid "Reminder at the WooCommerce checkout"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:389
-msgid "The popup shows the official notice without taking the customer away from the checkout. Without JavaScript the link still opens the page."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:390
-msgid "The shortcode [conformkit_notice] places the notice itself anywhere else."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:394
-msgid "On the WooCommerce product page"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:398
-msgid "Under the add to cart button, on every product."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:402
-msgid "Where the link points"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:407
-msgid "The page created by ConformKit"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:411
-msgid "A page of my own"
-msgstr ""
-
-#: includes/class-conformkit-settings.php:418
-msgid "The page you point to must display the notice itself."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:419
-msgid "The regulation requires the notice to be shown, not merely linked. ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page."
-msgstr ""
-
-#: includes/class-conformkit-settings.php:427
+#: includes/class-conformkit-settings.php:387
 msgid "Notice page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:442
+#: includes/class-conformkit-settings.php:388
+msgid "ConformKit created this page on activation. It shows the official notice in the language of the site."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:391
+msgid "Page"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:396
+msgid "Not created yet"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:401
+msgid "Status"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:404 includes/class-conformkit-shop-settings.php:446
+msgid "Published"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:406
+msgid "Not published"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:411
+msgid "Official files"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:421
+msgid "Shortcode"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:423
+msgid "The shortcode places the notice itself anywhere else."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:429
 msgid "For WooCommerce shops"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:444
+#: includes/class-conformkit-settings.php:430
 msgid "The withdrawal button, the model withdrawal form, the lowest price of the last 30 days, the GARAN label, product safety information and the defect claim form are under ConformKit > Shop. Each one is off until you turn it on."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:434 includes/class-conformkit-shop-settings.php:425
+msgid "Withdrawal button"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:435 includes/class-conformkit-shop-settings.php:481
+msgid "Lowest price of the last 30 days"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:437 includes/class-conformkit-shop-settings.php:528
+msgid "Defect claims (legal guarantee)"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:442
+msgid "On"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:442
+msgid "Off"
 msgstr ""
 
 #: includes/class-conformkit-settings.php:445
 msgid "Open the shop settings"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:452
+#: includes/class-conformkit-settings.php:449
 msgid "Legal"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:454
+#: includes/class-conformkit-settings.php:450
 msgid "The notice and label templates are published by the European Commission and reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent product and is not affiliated with, nor endorsed by, the European Commission. Responsibility for the data entered and for displaying the notice correctly remains with the trader."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:81
-#: includes/class-conformkit-shop-settings.php:383
+#: includes/class-conformkit-settings.php:457
+msgid "Where the link to the notice is shown on your site, how it looks and which page it opens."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:462
+msgid "Language"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:463
+msgid "The notice must be in the language of the country where the goods are offered."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:467
+msgid "Follow the site language"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:474
+msgid "WPML and Polylang are followed automatically."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:480
+msgid "Where the notice appears"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:481
+msgid "Choose where and how the link to the notice is shown on your site."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:485
+msgid "Link in the footer"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:487
+msgid "Reminder at the WooCommerce checkout"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:487
+msgid "The popup shows the official notice without leaving the checkout. Without JavaScript, the link still opens the page."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:488
+msgid "On the WooCommerce product page"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:488
+msgid "Under the add to cart button, on every product."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:493
+msgid "Shortcode: places the notice itself anywhere"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:501
+msgid "Where the link points"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:502
+msgid "Choose which page displays the notice."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:506
+msgid "The page created by ConformKit"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:507
+msgid "Shows the official notice, kept in step with the plugin."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:508
+msgid "Recommended"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:511
+msgid "A page of my own"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:512
+msgid "Any page on your site, by its address."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:514
+msgid "Address of your page"
+msgstr ""
+
+#: includes/class-conformkit-settings.php:522
+msgid "The page you point to must display the notice itself."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:522
+msgid "The regulation requires the notice to be shown, not merely linked."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:523
+msgid "ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:531
+msgid "Requirements that apply only when you sell to consumers in a given country."
+msgstr ""
+
+#: includes/class-conformkit-settings.php:540
+msgid "Maintenance"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:85
 msgid "ConformKit shop"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:82
+#: includes/class-conformkit-shop-settings.php:85 includes/class-conformkit-shop-settings.php:408
+msgid "Withdrawal and company"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:86 includes/class-conformkit-shop-settings.php:408
 msgid "Shop"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:280
+#: includes/class-conformkit-shop-settings.php:86 includes/class-conformkit-shop-settings.php:407
+msgid "Withdrawal"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:296
 msgid "Shortcodes, for any page or page builder:"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:282
+#: includes/class-conformkit-shop-settings.php:298 includes/class-conformkit-shop-settings.php:603
 msgid "the online withdrawal form"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:283
+#: includes/class-conformkit-shop-settings.php:299 includes/class-conformkit-shop-settings.php:604
 msgid "the model withdrawal form, printable and as PDF"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:284
+#: includes/class-conformkit-shop-settings.php:300 includes/class-conformkit-shop-settings.php:605
 msgid "the company details"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:285
+#: includes/class-conformkit-shop-settings.php:301 includes/class-conformkit-shop-settings.php:606
+msgid "the \"Withdraw from contract here\" link, for a footer you build yourself"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:301
+msgid "(in Elementor: the \"Withdrawal link\" widget, ConformKit group)"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:303 includes/class-conformkit-shop-settings.php:609
 msgid "the defect claim form"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:305
+#: includes/class-conformkit-shop-settings.php:324
 msgid "ConformKit: choose the withdrawal page."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:306
+#: includes/class-conformkit-shop-settings.php:325
 msgid "The withdrawal button must lead to a page with the withdrawal form."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:308
-#: includes/class-conformkit-shop-settings.php:415
+#: includes/class-conformkit-shop-settings.php:327
 msgid "Create the page"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:309
+#: includes/class-conformkit-shop-settings.php:328
 msgid "Choose an existing page"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:338
+#: includes/class-conformkit-shop-settings.php:357
 msgid "Withdrawal from contract"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:384
+#: includes/class-conformkit-shop-settings.php:409
 msgid "The merchant is responsible for the correctness and display of this information. ConformKit is not legal advice."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:387
+#: includes/class-conformkit-shop-settings.php:414
 msgid "The withdrawal page was created."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:389
+#: includes/class-conformkit-shop-settings.php:416
 msgid "The withdrawal page could not be created."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:395
-#: includes/class-conformkit-shop-settings.php:398
-msgid "Withdrawal button"
+#: includes/class-conformkit-shop-settings.php:428
+msgid "An online withdrawal button with a two-step form. Each statement is saved before any email is sent."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:399
-#: includes/class-conformkit-shop-settings.php:482
-#: includes/class-conformkit-shop-settings.php:562
-msgid "Enabled"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:402
+#: includes/class-conformkit-shop-settings.php:432
 msgid "Withdrawal page"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:410
-#: includes/class-conformkit-shop-settings.php:573
+#: includes/class-conformkit-shop-settings.php:440 includes/class-conformkit-shop-settings.php:541
 msgid "— Choose a page —"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:417
-msgid "View"
+#: includes/class-conformkit-shop-settings.php:447
+msgid "View page"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:419
+#: includes/class-conformkit-shop-settings.php:449
+msgid "Create a new page"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:452
 msgid "This page does not contain the withdrawal form shortcode yet. Add it, or the button leads to a page without the form."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:426
-msgid "Footer link"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:427
+#: includes/class-conformkit-shop-settings.php:457
 msgid "Show \"Withdraw from contract here\" in the footer of every page"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:430
+#: includes/class-conformkit-shop-settings.php:460
+msgid "Button and link text"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:462
+msgid "Empty uses the default wording in the language of the notice (in Romanian: \"Retragere din contract\"). The law accepts any other clear wording."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:465
 msgid "Withdrawal period (days)"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:433
+#: includes/class-conformkit-shop-settings.php:467
 msgid "Counted from the date the order was completed. Requests after this period are still recorded, and marked as late."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:437
+#: includes/class-conformkit-shop-settings.php:470
 msgid "Notify this address"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:442
-msgid "Company details"
+#: includes/class-conformkit-shop-settings.php:484
+msgid "Shown next to discounts."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:443
-msgid "Shown with the [conformkit_company] shortcode, in the footer if you choose, and on the model withdrawal form. Empty name, address and email use the shop name, the WooCommerce store address and the sender email."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:469
-msgid "Only if returns go to another address, such as a warehouse. It is used on the model withdrawal form."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:473
-msgid "Footer"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:474
-msgid "Show the company details in the footer of every page"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:478
-msgid "Lowest price of the last 30 days"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:481
-msgid "Show next to discounts"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:485
+#: includes/class-conformkit-shop-settings.php:487
 msgid "History shorter than 30 days"
 msgstr ""
 
@@ -918,16 +1038,8 @@ msgstr ""
 msgid "Price history recorded since %s."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:508
-msgid "Only for products whose producer offers a commercial guarantee of durability longer than two years, at no extra cost. Fill in the producer, model and years on the product, in the ConformKit tab."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:511
-msgid "GARAN label"
-msgstr ""
-
 #: includes/class-conformkit-shop-settings.php:512
-msgid "Show the label on products that have one"
+msgid "Only for products whose producer offers a commercial guarantee of durability longer than two years, at no extra cost. Fill in the producer, model and years on the product, in the ConformKit tab."
 msgstr ""
 
 #: includes/class-conformkit-shop-settings.php:514
@@ -935,225 +1047,293 @@ msgid "The server has no GD library with FreeType, so the label cannot be filled
 msgstr ""
 
 #: includes/class-conformkit-shop-settings.php:519
-msgid "Display"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:522
 msgid "Nested: a strip that opens the full label on click or tap"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:523
+#: includes/class-conformkit-shop-settings.php:520
 msgid "The full label"
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:529
-#: includes/class-conformkit-shop-settings.php:533
-msgid "Product compliance fields"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:530
-msgid "Product safety information (GPSR, Regulation (EU) 2023/988, Article 19), batteries, the security-update period (Cyber Resilience Act), the EU economic operator and the EUDR reference are handled by the free companion plugin ConformKit Product Compliance Fields, from wordpress.org. ConformKit reads its data for its checks."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:539
-msgid "Active."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:539
-msgid "Settings"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:541
-msgid "Activate ConformKit Product Compliance Fields"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:541
-msgid "Install ConformKit Product Compliance Fields"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:545
-msgid "ConformKit Product Compliance Fields is not available on wordpress.org yet. This section will offer the install as soon as it is."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:547
-msgid "Ask an administrator to install the ConformKit Product Compliance Fields plugin."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:550
-msgid "You have product safety data saved with an earlier ConformKit version. It is kept, but it is not shown on product pages until ConformKit Product Compliance Fields is active; the plugin copies it over once."
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:557
-msgid "Defect claims (legal guarantee)"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:558
+#: includes/class-conformkit-shop-settings.php:531
 msgid "A form where customers report a product that is not in conformity and choose repair, replacement, a price reduction or ending the contract. Each claim is saved, confirmed by email and listed under ConformKit > Claims."
 msgstr ""
 
-#: includes/class-conformkit-shop-settings.php:561
-msgid "Claim form"
-msgstr ""
-
-#: includes/class-conformkit-shop-settings.php:565
+#: includes/class-conformkit-shop-settings.php:534
 msgid "Claim page"
 msgstr ""
 
 #. translators: %s: shortcode
-#: includes/class-conformkit-shop-settings.php:582
+#: includes/class-conformkit-shop-settings.php:550
 #, php-format
 msgid "Put %s on that page. The link to it appears in My Account > Orders and in the order emails."
 msgstr ""
 
-#: includes/class-conformkit-shop.php:60
+#: includes/class-conformkit-shop-settings.php:563
+msgid "Company details"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:564
+msgid "Shown with the [conformkit_company] shortcode, in the footer if you choose, and on the model withdrawal form. Empty name, address and email use the shop name, the WooCommerce store address and the sender email."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:589
+msgid "Only if returns go to another address, such as a warehouse. It is used on the model withdrawal form."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:593
+msgid "Show the company details in the footer of every page"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:599
+msgid "Shortcodes"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:600
+msgid "For any page or page builder."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:621
+msgid "In Elementor, use the \"Withdrawal link\" widget from the ConformKit group."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:627
+msgid "Product compliance fields"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:627
+msgid "Active"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:628
+msgid "Product safety information (GPSR, Regulation (EU) 2023/988, Article 19), batteries, the security-update period (Cyber Resilience Act), the EU economic operator and the EUDR reference are handled by the free companion plugin ConformKit Product Compliance Fields, from wordpress.org. ConformKit reads its data for its checks."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:633
+msgid "Settings"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:635
+msgid "Activate ConformKit Product Compliance Fields"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:635
+msgid "Install ConformKit Product Compliance Fields"
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:639
+msgid "ConformKit Product Compliance Fields is not available on wordpress.org yet. This section will offer the install as soon as it is."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:641
+msgid "Ask an administrator to install the ConformKit Product Compliance Fields plugin."
+msgstr ""
+
+#: includes/class-conformkit-shop-settings.php:644
+msgid "You have product safety data saved with an earlier ConformKit version. It is kept, but it is not shown on product pages until ConformKit Product Compliance Fields is active; the plugin copies it over once."
+msgstr ""
+
+#: includes/class-conformkit-shop.php:92
 msgid "ConformKit now includes the withdrawal button, the model withdrawal form, the company details and the lowest price of the last 30 days. Update or deactivate ConformKit Pro 0.2 to use them; your data is kept."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:29
-#: includes/class-conformkit-withdrawal-admin.php:30
-#: includes/class-conformkit-withdrawal-admin.php:76
+#: includes/class-conformkit-withdrawal-admin.php:29 includes/class-conformkit-withdrawal-admin.php:30 includes/class-conformkit-withdrawal-admin.php:78
 msgid "Withdrawals"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:89
-#: includes/class-conformkit-withdrawal.php:631
+#: includes/class-conformkit-withdrawal-admin.php:80
+msgid "Withdrawal statements sent by customers, newest first."
+msgstr ""
+
+#: includes/class-conformkit-withdrawal-admin.php:91 includes/class-conformkit-withdrawal.php:842
 msgid "Goods"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:90
+#: includes/class-conformkit-withdrawal-admin.php:92
 msgid "Period"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:95
+#: includes/class-conformkit-withdrawal-admin.php:97
 msgid "No withdrawals yet."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:110
+#: includes/class-conformkit-withdrawal-admin.php:111
 msgid "partial"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:111
+#: includes/class-conformkit-withdrawal-admin.php:112
 msgid "Late"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal-admin.php:111
+#: includes/class-conformkit-withdrawal-admin.php:112
 msgid "In time"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:120
+#: includes/class-conformkit-withdrawal.php:187
 msgid "Withdraw"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:254
+#: includes/class-conformkit-withdrawal.php:321
 msgid "The request could not be sent."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:264
+#: includes/class-conformkit-withdrawal.php:331
+msgid "One of the fields is too long. Please shorten it."
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:339
+msgid "Please fill in your name, a valid email address, the contract reference and what you withdraw from."
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:343 includes/class-conformkit-withdrawal.php:461
+msgid "Too many withdrawal statements were sent. Please try again later or contact us by email."
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:372
 msgid "Please fill in your name, the order number and a valid email address."
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/class-conformkit-withdrawal.php:288
+#: includes/class-conformkit-withdrawal.php:396
 #, php-format
 msgid "A withdrawal for this order was already received on %s. For anything else, please contact us by email."
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/class-conformkit-withdrawal.php:296
+#: includes/class-conformkit-withdrawal.php:404
 #, php-format
 msgid "A partial withdrawal for this order was received on %s. You can send another one after 24 hours, or contact us by email."
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/class-conformkit-withdrawal.php:404
+#: includes/class-conformkit-withdrawal.php:545
 #, php-format
 msgid "ConformKit: the customer submitted a withdrawal statement on %s."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:586
+#: includes/class-conformkit-withdrawal.php:749 includes/class-conformkit-withdrawal.php:804
 msgid "We received your withdrawal"
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/class-conformkit-withdrawal.php:590
+#: includes/class-conformkit-withdrawal.php:753 includes/class-conformkit-withdrawal.php:793
 #, php-format
 msgid "We received your withdrawal statement on %s. Its content is below."
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-conformkit-withdrawal.php:599
+#: includes/class-conformkit-withdrawal.php:762
 #, php-format
 msgid "Withdrawal received – order %s"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-conformkit-withdrawal.php:611
+#: includes/class-conformkit-withdrawal.php:774
 #, php-format
 msgid "New withdrawal – order %s"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:614
+#: includes/class-conformkit-withdrawal.php:777 includes/class-conformkit-withdrawal.php:816
 msgid "New withdrawal"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:614
+#: includes/class-conformkit-withdrawal.php:777
 msgid "Submitted after the withdrawal period."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:629
+#. translators: %s: contract reference
+#: includes/class-conformkit-withdrawal.php:801
+#, php-format
+msgid "Withdrawal received – %s"
+msgstr ""
+
+#. translators: %s: contract reference
+#: includes/class-conformkit-withdrawal.php:813
+#, php-format
+msgid "New withdrawal – %s"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:833 includes/class-conformkit-withdrawal.php:840
 msgid "To"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:630
+#: includes/class-conformkit-withdrawal.php:834 includes/class-conformkit-withdrawal.php:841
 msgid "Statement"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:630
+#: includes/class-conformkit-withdrawal.php:834
+msgid "I hereby give notice that I withdraw from my contract for the following goods or services:"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:835
+msgid "Goods or services"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:836
+msgid "Contract reference"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:841
 msgid "I hereby give notice that I withdraw from my contract of sale of the following goods:"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:633
+#: includes/class-conformkit-withdrawal.php:844
 msgid "Ordered on"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:636
+#: includes/class-conformkit-withdrawal.php:848
 msgid "Received on"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:640
+#: includes/class-conformkit-withdrawal.php:852
 msgid "Address of consumer"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:671
+#: includes/class-conformkit-withdrawal.php:883
 msgid "Your withdrawal was received."
 msgstr ""
 
 #. translators: 1: date and time, 2: email address
-#: includes/class-conformkit-withdrawal.php:675
+#: includes/class-conformkit-withdrawal.php:887
 #, php-format
 msgid "Received on %1$s. A confirmation was sent to %2$s."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:734
+#: includes/class-conformkit-withdrawal.php:946
 msgid "Fill in the form to withdraw from your contract. On the next screen you will confirm the withdrawal."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:746
+#: includes/class-conformkit-withdrawal.php:953
+msgid "Contract, booking or invoice reference"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:957
+msgid "Your email address"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:959
 msgid "The confirmation is sent to the email address of the order."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:749
+#: includes/class-conformkit-withdrawal.php:959
+msgid "The confirmation is sent to this address."
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:962
 msgid "Your address"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:753
+#: includes/class-conformkit-withdrawal.php:967
 msgid "Products, if you withdraw only for some of them"
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:755
+#: includes/class-conformkit-withdrawal.php:969
 msgid "Leave empty to withdraw for the whole order."
 msgstr ""
 
-#: includes/class-conformkit-withdrawal.php:787
+#: includes/class-conformkit-withdrawal.php:973
+msgid "What you withdraw from (service or products, and when you ordered them)"
+msgstr ""
+
+#: includes/class-conformkit-withdrawal.php:1008
 msgid "Check your withdrawal statement. It is sent only after you confirm."
 msgstr ""

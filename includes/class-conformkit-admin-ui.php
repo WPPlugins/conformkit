@@ -105,13 +105,13 @@ class ConformKit_Admin_UI {
 			$shown = array( ConformKit_Assets::served_language( ConformKit_Assets::FALLBACK ) );
 		}
 		return array(
-			'ok'   => true,
-			'text' => sprintf(
-				/* translators: %1$d: number of languages, %2$s: languages shown, e.g. "English (EN)" */
-				__( 'Official files installed · %1$d languages · Showing: %2$s', 'conformkit' ),
-				count( ConformKit_Assets::available_languages() ),
-				implode( ', ', array_map( array( 'ConformKit_Assets', 'language_name' ), $shown ) )
+			'ok'    => true,
+			'text'  => sprintf(
+				/* translators: %d: number of languages */
+				__( 'Official files installed · %d languages · Showing:', 'conformkit' ),
+				count( ConformKit_Assets::available_languages() )
 			),
+			'flags' => $shown,
 		);
 	}
 
@@ -137,7 +137,7 @@ class ConformKit_Admin_UI {
 					<h1><?php echo esc_html( self::brand() ); ?></h1>
 					<span><?php echo esc_html( $sub ); ?></span>
 				</div>
-				<span class="ck-pill <?php echo $status['ok'] ? 'ck-pill--ok' : 'ck-pill--err'; ?>"><span class="ck-dot" aria-hidden="true"></span><?php echo esc_html( $status['text'] ); ?></span>
+				<span class="ck-pill <?php echo $status['ok'] ? 'ck-pill--ok' : 'ck-pill--err'; ?>"><span class="ck-dot" aria-hidden="true"></span><?php echo esc_html( $status['text'] ); ?><?php foreach ( isset( $status['flags'] ) ? $status['flags'] : array() as $ck_code ) { self::flag( $ck_code ); } ?></span>
 				<div class="ck-head__actions">
 					<a class="button ck-doc" href="<?php echo esc_url( self::DOCS ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Documentation', 'conformkit' ); ?></a>
 					<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the caller. ?>
@@ -206,10 +206,10 @@ class ConformKit_Admin_UI {
 			'url'   => admin_url( 'admin.php?page=conformkit&tab=advanced' ),
 			'on'    => 'advanced' === $current,
 			'tab'   => 'advanced',
-			'slug'  => '',
+			'slug'  => 'conformkit-advanced',
 		);
 		// ACSD - A thin line before each group: shop, checks, licence.
-		$groups = (array) apply_filters( 'conformkit_admin_tab_groups', array( 'conformkit-shop', 'conformkit-compliance', 'conformkit-pro' ) );
+		$groups = (array) apply_filters( 'conformkit_admin_tab_groups', array( 'conformkit-shop', 'conformkit-compliance', 'conformkit-pro', 'conformkit-advanced' ) );
 		?>
 		<nav class="ck-tabs" aria-label="<?php esc_attr_e( 'ConformKit sections', 'conformkit' ); ?>" <?php echo $main ? 'data-ck-tabs' : ''; ?>>
 			<?php foreach ( $items as $item ) : ?>
@@ -340,5 +340,76 @@ class ConformKit_Admin_UI {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks the screen.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 		return ( 'conformkit' === $page || 0 === strpos( $page, 'conformkit-' ) ) ? $classes . ' ck-screen' : $classes;
+	}
+	/**
+	 * ACSD - Small flag of the country whose language is served (simplified drawings).
+	 *
+	 * @param string $lang Two-letter language code.
+	 * @return void
+	 */
+	public static function flag( $lang ) {
+		$name = ConformKit_Assets::language_name( $lang );
+		$map  = array(
+			'bg' => array( 'h', '#fff', '#00966e', '#d62612' ),
+			'cs' => array( 'cz' ),
+			'da' => array( 'cross', '#c8102e', '#fff' ),
+			'de' => array( 'h', '#000', '#dd0000', '#ffce00' ),
+			'et' => array( 'h', '#0072ce', '#000', '#fff' ),
+			'el' => array( 'gr' ),
+			'en' => array( 'gb' ),
+			'es' => array( 'h', '#aa151b', '#f1bf00', '#aa151b', '1:2:1' ),
+			'fr' => array( 'v', '#002654', '#fff', '#ce1126' ),
+			'ga' => array( 'v', '#169b62', '#fff', '#ff883e' ),
+			'hr' => array( 'h', '#ff0000', '#fff', '#171796' ),
+			'it' => array( 'v', '#009246', '#fff', '#ce2b37' ),
+			'lv' => array( 'h', '#9e3039', '#fff', '#9e3039', '2:1:2' ),
+			'lt' => array( 'h', '#fdb913', '#006a44', '#c1272d' ),
+			'hu' => array( 'h', '#ce2939', '#fff', '#477050' ),
+			'mt' => array( 'v', '#fff', '#cf142b' ),
+			'nl' => array( 'h', '#ae1c28', '#fff', '#21468b' ),
+			'pl' => array( 'h', '#fff', '#dc143c' ),
+			'pt' => array( 'v', '#006600', '#ff0000', '', '2:3' ),
+			'ro' => array( 'v', '#002b7f', '#fcd116', '#ce1126' ),
+			'sk' => array( 'h', '#fff', '#0b4ea2', '#ee1c25' ),
+			'sl' => array( 'h', '#fff', '#005da4', '#ed1c24' ),
+			'fi' => array( 'cross', '#002f6c', '#fff' ),
+			'sv' => array( 'cross', '#fecc02', '#006aa7' ),
+		);
+		$d    = isset( $map[ $lang ] ) ? $map[ $lang ] : array( 'h', '#003399', '#003399', '#003399' );
+		$svg  = '<svg class="ck-flag" viewBox="0 0 60 42" role="img" aria-label="' . esc_attr( $name ) . '">';
+		switch ( $d[0] ) {
+			case 'gb':
+				$svg .= '<rect width="60" height="42" fill="#012169"/><path d="M0 0 60 42M60 0 0 42" stroke="#fff" stroke-width="8"/><path d="M0 0 60 42M60 0 0 42" stroke="#c8102e" stroke-width="3"/><path d="M30 0v42M0 21h60" stroke="#fff" stroke-width="12"/><path d="M30 0v42M0 21h60" stroke="#c8102e" stroke-width="7"/>';
+				break;
+			case 'cz':
+				$svg .= '<rect width="60" height="21" fill="#fff"/><rect y="21" width="60" height="21" fill="#d7141a"/><path d="M0 0 30 21 0 42Z" fill="#11457e"/>';
+				break;
+			case 'gr':
+				$svg .= '<rect width="60" height="42" fill="#0d5eaf"/>';
+				for ( $i = 1; $i < 9; $i += 2 ) {
+					$svg .= '<rect y="' . ( $i * 42 / 9 ) . '" width="60" height="' . ( 42 / 9 ) . '" fill="#fff"/>';
+				}
+				$svg .= '<rect width="23" height="23" fill="#0d5eaf"/><path d="M11.5 0v23M0 11.5h23" stroke="#fff" stroke-width="4.5"/>';
+				break;
+			case 'cross':
+				$svg .= '<rect width="60" height="42" fill="' . esc_attr( $d[1] ) . '"/><path d="M22 0v42M0 21h60" stroke="' . esc_attr( $d[2] ) . '" stroke-width="8"/>';
+				break;
+			case 'h':
+			case 'v':
+				$colors = array_values( array_filter( array_slice( $d, 1, 3 ), 'strlen' ) );
+				$ratio  = isset( $d[4] ) ? array_map( 'intval', explode( ':', $d[4] ) ) : array_fill( 0, count( $colors ), 1 );
+				$total  = array_sum( $ratio );
+				$pos    = 0;
+				foreach ( $colors as $i => $c ) {
+					$size = ( 'h' === $d[0] ? 42 : 60 ) * $ratio[ $i ] / $total;
+					$svg .= 'h' === $d[0]
+						? '<rect y="' . $pos . '" width="60" height="' . $size . '" fill="' . esc_attr( $c ) . '"/>'
+						: '<rect x="' . $pos . '" width="' . $size . '" height="42" fill="' . esc_attr( $c ) . '"/>';
+					$pos += $size;
+				}
+				break;
+		}
+		$svg .= '<rect width="60" height="42" fill="none" stroke="rgba(27,18,38,.15)"/></svg>';
+		echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_attr.
 	}
 }

@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ The GARAN label is filled in with the Inter typeface (SIL Open Font License
 1.1), as Annex II requires. The PDF of the model withdrawal form embeds a subset
 of DejaVu Sans (Bitstream Vera licence). Both licences are in assets/fonts.
 
+The admin screens use the Montserrat typeface (SIL Open Font License 1.1),
+bundled with the plugin; no font is loaded from the web.
+
 ConformKit makes no external requests. The GARAN images are generated on your
 own server and saved in wp-content/uploads/conformkit/garan.
 
@@ -115,6 +118,13 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.7.1 =
+* Header: the status pill shows the flag of each language served; a separator before the Advanced tab.
+* Settings: an invalid address in a hidden panel or box is shown and reported instead of a silent Save.
+* Small screens (320 px): the header buttons wrap, no horizontal scroll.
+* Screen readers hear "unsaved changes" on a tab with a dot.
+* Montserrat (SIL Open Font License 1.1) is bundled for the admin screens.
 
 = 0.7.0 =
 * New admin design: one header with the notice status, tabs for every ConformKit screen, settings in cards.
