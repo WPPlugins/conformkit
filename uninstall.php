@@ -46,6 +46,8 @@ foreach ( array(
 	'conformkit_anpc_sal_image',
 	'conformkit_anpc_sal_src',
 	'conformkit_mediator',
+	'conformkit_country',
+	'conformkit_complaints_book',
 ) as $conformkit_option ) {
 	delete_option( $conformkit_option );
 }

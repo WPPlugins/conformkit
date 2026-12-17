@@ -130,6 +130,8 @@ class ConformKit_Settings {
 
 		ConformKit_Anpc::register( self::GROUP );
 		ConformKit_Mediator::register( self::GROUP );
+		ConformKit_Countries::register( self::GROUP );
+		ConformKit_Complaints_Book::register( self::GROUP );
 	}
 
 	/**
@@ -528,9 +530,11 @@ class ConformKit_Settings {
 					</section>
 
 					<section class="ck-panel" id="ck-panel-country" data-ck-panel="country" <?php echo 'country' === $tab ? '' : 'hidden'; ?>>
-						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'Country rules', 'conformkit' ), __( 'Requirements that apply only when you sell to consumers in a given country.', 'conformkit' ) ); ?>
-						<div class="ck-grid">
+						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'Country rules', 'conformkit' ), __( 'Choose the country of your shop to see what it asks you to show, besides the legal guarantee notice.', 'conformkit' ) ); ?>
+						<div class="ck-col">
+							<?php ConformKit_Countries::card(); ?>
 							<?php ConformKit_Anpc::row(); ?>
+							<?php ConformKit_Complaints_Book::row(); ?>
 							<?php ConformKit_Mediator::row(); ?>
 						</div>
 					</section>

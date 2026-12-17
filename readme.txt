@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.1
+Stable tag: 0.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,12 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.7.2 =
+* Country rules: choose the country of your shop (all 27 EU countries) and see what that country asks you to show, with the legal basis. Romania: the ANPC SAL pictogram. France: the consumer mediator. Portugal: new link to the electronic complaints book, shortcode [conformkit_complaints_book]. Other countries: your consumer dispute body.
+* Dispute body: new e-mail and phone fields, and your own statement for shops in Germany and Slovenia. A warning lists the details still missing. Existing settings and the shortcode [conformkit_mediator] keep working.
+* Fix: the options under a switch are hidden while it is off.
+* Fix: the colours of the Finnish and Swedish flags.
 
 = 0.7.1 =
 * Header: the status pill shows the flag of each language served; a separator before the Advanced tab.

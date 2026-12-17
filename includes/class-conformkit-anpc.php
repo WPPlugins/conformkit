@@ -105,7 +105,7 @@ class ConformKit_Anpc {
 	public static function row() {
 		$on = 'footer' === get_option( self::MODE, 'off' );
 		?>
-		<div class="ck-card">
+		<div class="ck-card"<?php ConformKit_Countries::attrs( array( 'RO' ), 'conformkit_anpc_sal', $on ); ?>>
 			<div class="ck-card__top">
 				<div class="ck-stack">
 					<h3><span class="ck-flag ck-flag--ro" aria-hidden="true"><i></i><i></i><i></i></span><?php esc_html_e( 'Romania: ANPC SAL pictogram', 'conformkit' ); ?></h3>

@@ -372,8 +372,12 @@ class ConformKit_Admin_UI {
 			'ro' => array( 'v', '#002b7f', '#fcd116', '#ce1126' ),
 			'sk' => array( 'h', '#fff', '#0b4ea2', '#ee1c25' ),
 			'sl' => array( 'h', '#fff', '#005da4', '#ed1c24' ),
-			'fi' => array( 'cross', '#002f6c', '#fff' ),
-			'sv' => array( 'cross', '#fecc02', '#006aa7' ),
+			'fi' => array( 'cross', '#fff', '#002f6c' ),
+			'sv' => array( 'cross', '#006aa7', '#fecc02' ),
+			// ACSD - Countries without a language of their own in the list.
+			'at' => array( 'h', '#ed2939', '#fff', '#ed2939' ),
+			'be' => array( 'v', '#000', '#fae042', '#ed2939' ),
+			'lu' => array( 'h', '#ed2939', '#fff', '#00a1de' ),
 		);
 		$d    = isset( $map[ $lang ] ) ? $map[ $lang ] : array( 'h', '#003399', '#003399', '#003399' );
 		$svg  = '<svg class="ck-flag" viewBox="0 0 60 42" role="img" aria-label="' . esc_attr( $name ) . '">';

@@ -2,24 +2,24 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: ConformKit 0.7.1\n"
+"Project-Id-Version: ConformKit 0.7.2\n"
 "Report-Msgid-Bugs-To: https://conformkit.eu\n"
-"POT-Creation-Date: 2026-12-14T19:15:42+00:00\n"
+"POT-Creation-Date: 2026-12-17T09:52:30+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: ACSD\n"
 "X-Domain: conformkit\n"
 
-#: includes/class-conformkit-admin-ui.php:21 includes/class-conformkit-settings.php:384
+#: includes/class-conformkit-admin-ui.php:21 includes/class-conformkit-settings.php:386
 msgid "General"
 msgstr ""
 
-#: includes/class-conformkit-admin-ui.php:22 includes/class-conformkit-settings.php:457 includes/class-conformkit-shop-settings.php:518
+#: includes/class-conformkit-admin-ui.php:22 includes/class-conformkit-settings.php:459 includes/class-conformkit-shop-settings.php:518
 msgid "Display"
 msgstr ""
 
-#: includes/class-conformkit-admin-ui.php:23 includes/class-conformkit-settings.php:531
+#: includes/class-conformkit-admin-ui.php:23 includes/class-conformkit-settings.php:533
 msgid "Country rules"
 msgstr ""
 
@@ -55,7 +55,7 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: includes/class-conformkit-admin-ui.php:205 includes/class-conformkit-settings.php:540
+#: includes/class-conformkit-admin-ui.php:205 includes/class-conformkit-settings.php:544
 msgid "Advanced"
 msgstr ""
 
@@ -304,8 +304,162 @@ msgstr ""
 msgid "Share capital"
 msgstr ""
 
-#: includes/class-conformkit-company.php:45 includes/class-conformkit-shop-settings.php:572
+#: includes/class-conformkit-company.php:45 includes/class-conformkit-mediator.php:352 includes/class-conformkit-shop-settings.php:572
 msgid "Phone"
+msgstr ""
+
+#: includes/class-conformkit-complaints-book.php:95
+msgid "Portugal: electronic complaints book"
+msgstr ""
+
+#: includes/class-conformkit-complaints-book.php:96
+msgid "Shops with a website must link to it, visibly and prominently."
+msgstr ""
+
+#. translators: %s: name of the law
+#: includes/class-conformkit-complaints-book.php:97 includes/class-conformkit-mediator.php:294
+#, php-format
+msgid "Legal basis: %s"
+msgstr ""
+
+#: includes/class-conformkit-complaints-book.php:101
+msgid "Show the link in the footer"
+msgstr ""
+
+#: includes/class-conformkit-complaints-book.php:107
+msgid "The link opens livroreclamacoes.pt. Register your business on that platform first. Use the shortcode to place the link yourself."
+msgstr ""
+
+#: includes/class-conformkit-countries.php:64
+msgid "Austria"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:65
+msgid "Belgium"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:66
+msgid "Bulgaria"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:67
+msgid "Croatia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:68
+msgid "Cyprus"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:69
+msgid "Czechia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:70
+msgid "Denmark"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:71
+msgid "Estonia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:72
+msgid "Finland"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:73
+msgid "France"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:74
+msgid "Germany"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:75
+msgid "Greece"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:76
+msgid "Hungary"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:77
+msgid "Ireland"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:78
+msgid "Italy"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:79
+msgid "Latvia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:80
+msgid "Lithuania"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:81
+msgid "Luxembourg"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:82
+msgid "Malta"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:83
+msgid "Netherlands"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:84
+msgid "Poland"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:85
+msgid "Portugal"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:86
+msgid "Romania"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:87
+msgid "Slovakia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:88
+msgid "Slovenia"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:89
+msgid "Spain"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:90
+msgid "Sweden"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:292
+msgid "In which country is your shop?"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:293
+msgid "The country where your business is registered. You then see what that country asks you to show."
+msgstr ""
+
+#: includes/class-conformkit-countries.php:297
+msgid "Choose the country"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:301
+msgid "Outside the European Union"
+msgstr ""
+
+#: includes/class-conformkit-countries.php:304
+msgid "Suggested from your settings. Save to confirm."
+msgstr ""
+
+#: includes/class-conformkit-countries.php:306
+msgid "These rules are for shops registered in the European Union, so there is nothing to set here."
 msgstr ""
 
 #: includes/class-conformkit-elementor-withdrawal-link.php:31 includes/class-conformkit-elementor-withdrawal-link.php:59
@@ -354,58 +508,144 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:113 includes/class-conformkit-mediator.php:189
+#: includes/class-conformkit-mediator.php:115
+msgid "name"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:116
+msgid "postal address"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:117
+msgid "website"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:118
+msgid "e-mail"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:119
+msgid "phone"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:130
 msgid "Consumer mediator"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:144
-msgid "The mediator block is switched on but the mediator name or website is missing, so nothing is shown."
+#: includes/class-conformkit-mediator.php:130 includes/class-conformkit-mediator.php:323
+msgid "Consumer dispute body"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:162
+#. translators: %s: list of missing fields, e.g. "name, website"
+#: includes/class-conformkit-mediator.php:228
+#, php-format
+msgid "Nothing is shown on your site yet. Still missing: %s."
+msgstr ""
+
+#. translators: %s: list of missing fields, e.g. "postal address"
+#: includes/class-conformkit-mediator.php:233
+#, php-format
+msgid "Please also add: %s."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:247
+msgid "Shops in this country generally have to show this on their website."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:249
+msgid "Shops with more than 10 employees have to say whether they take part in consumer dispute resolution. If you have joined a dispute body, name it."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:251
+msgid "Name the dispute body you recognise, or state that you recognise none."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:253
+msgid "Optional. Only if you have also joined a dispute body, for example in another country."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:255
+msgid "Needed only if you have joined a dispute body, or if the law obliges you to use one."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:269
 msgid "France: consumer mediator"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:163
-msgid "For shops selling to consumers in France."
+#: includes/class-conformkit-mediator.php:271
+msgid "Another consumer dispute body"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:167
-msgid "Use a consumer mediator"
+#. translators: %s: country name
+#: includes/class-conformkit-mediator.php:274
+#, php-format
+msgid "%s: consumer dispute body"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:172
+#. translators: %s: list of details, e.g. "name, postal address, website"
+#: includes/class-conformkit-mediator.php:284
+#, php-format
+msgid "Details to show: %s."
+msgstr ""
+
+#. translators: %s: name of a dispute body
+#: includes/class-conformkit-mediator.php:287
+#, php-format
+msgid "For most shops: %s."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:327
+msgid "Show my dispute body"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:332
 msgid "Show in the footer"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:176
-msgid "Mediator name"
+#: includes/class-conformkit-mediator.php:336
+msgid "Name of the body"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:180
+#: includes/class-conformkit-mediator.php:340
 msgid "Postal address"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:184
-msgid "Mediator website"
+#: includes/class-conformkit-mediator.php:344
+msgid "Website"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:188
+#: includes/class-conformkit-mediator.php:348
+msgid "E-mail"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:356
 msgid "Label (optional)"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:199
-msgid "The French Consumer Code (articles L.616-1 and R.616-1) asks the trader to show the details of its consumer mediator visibly on its website, including the mediator's website address. Enter the mediator you signed up with (the official list is on economie.gouv.fr/mediation-conso). On a French site you may want the label \"Médiateur de la consommation\". ConformKit shows only what you enter. Use the shortcode to place it yourself, for example on your terms page or in an Elementor footer."
+#: includes/class-conformkit-mediator.php:360
+msgid "Your statement"
 msgstr ""
 
-#: includes/class-conformkit-mediator.php:203
+#: includes/class-conformkit-mediator.php:362
+msgid "In your own words, in the language of your shop. If you have not joined a body, leave its name empty: only the statement is shown."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:372
+msgid "ConformKit shows only what you enter. Many countries also want these details in your terms and conditions: place the shortcode there."
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:373
+msgid "Official list of dispute bodies, by country (European Commission)"
+msgstr ""
+
+#: includes/class-conformkit-mediator.php:377
 msgid "In Elementor, use the widget \"Consumer mediator (France)\" from the ConformKit group; in the block editor, the block with the same name."
 msgstr ""
 
 #. translators: %s: "ConformKit Pro" as a link
-#: includes/class-conformkit-mediator.php:207
+#: includes/class-conformkit-mediator.php:381
 #, php-format
-msgid "%s adds an Elementor widget and a block for the mediator details."
+msgid "%s adds an Elementor widget and a block for these details."
 msgstr ""
 
 #: includes/class-conformkit-model-form.php:119
@@ -416,7 +656,7 @@ msgstr ""
 msgid "Print the form"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:68 includes/class-conformkit-settings.php:230
+#: includes/class-conformkit-notice.php:68 includes/class-conformkit-settings.php:232
 msgid "ConformKit: the official Commission files are not installed yet. Open ConformKit in the admin menu."
 msgstr ""
 
@@ -428,15 +668,15 @@ msgstr ""
 msgid "Official text of the regulation"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:248 includes/class-conformkit-notice.php:393 includes/class-conformkit-settings.php:485
+#: includes/class-conformkit-notice.php:248 includes/class-conformkit-notice.php:393 includes/class-conformkit-settings.php:487
 msgid "Legal guarantee"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:276 includes/class-conformkit-settings.php:487
+#: includes/class-conformkit-notice.php:276 includes/class-conformkit-settings.php:489
 msgid "Your legal guarantee of conformity"
 msgstr ""
 
-#: includes/class-conformkit-notice.php:291 includes/class-conformkit-settings.php:488
+#: includes/class-conformkit-notice.php:291 includes/class-conformkit-settings.php:490
 msgid "Legal guarantee of conformity"
 msgstr ""
 
@@ -574,7 +814,7 @@ msgstr ""
 msgid "Defect claims were kept as order records (WooCommerce > Settings > Accounts & Privacy: personal data is not removed from orders)."
 msgstr ""
 
-#: includes/class-conformkit-product.php:162 includes/class-conformkit-settings.php:436 includes/class-conformkit-shop-settings.php:509
+#: includes/class-conformkit-product.php:162 includes/class-conformkit-settings.php:438 includes/class-conformkit-shop-settings.php:509
 msgid "GARAN durability label"
 msgstr ""
 
@@ -631,264 +871,264 @@ msgid "unsaved changes"
 msgstr ""
 
 #. translators: %s: the missing language(s), e.g. "Français (FR), Nederlands (NL)"
-#: includes/class-conformkit-settings.php:204
+#: includes/class-conformkit-settings.php:206
 #, php-format
 msgid "The notice is shown in English because the file for %s is missing. The regulation requires the language of the country where the goods are offered."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:241
+#: includes/class-conformkit-settings.php:243
 msgid "ConformKit: the notice page is not published, so the footer and checkout links are hidden."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:243
+#: includes/class-conformkit-settings.php:245
 msgid "Edit the page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:249
+#: includes/class-conformkit-settings.php:251
 msgid "ConformKit: the notice page is in the trash, so the footer and checkout links are hidden. Restore it, or choose your own page in ConformKit."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:251
+#: includes/class-conformkit-settings.php:253
 msgid "Open the trash"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:266
+#: includes/class-conformkit-settings.php:268
 msgid "Open ConformKit"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:280
+#: includes/class-conformkit-settings.php:282
 msgid "Go to the page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:281
+#: includes/class-conformkit-settings.php:283
 msgid "Open the notice in a popup"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:284
+#: includes/class-conformkit-settings.php:286
 msgid "When clicked"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:313
+#: includes/class-conformkit-settings.php:315
 msgid "Text only"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:314
+#: includes/class-conformkit-settings.php:316
 msgid "Icon and text"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:315
+#: includes/class-conformkit-settings.php:317
 msgid "Icon only"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:325
+#: includes/class-conformkit-settings.php:327
 msgid "How it looks"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:335
+#: includes/class-conformkit-settings.php:337
 msgid "Preview:"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:354
+#: includes/class-conformkit-settings.php:356
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:373
+#: includes/class-conformkit-settings.php:375
 msgid "The official Commission files are missing."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:374
+#: includes/class-conformkit-settings.php:376
 msgid "Place them as assets/notices/<language>/notice.jpg before the notice can be displayed. ConformKit never draws its own version of the notice."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:384 includes/class-conformkit-settings.php:457 includes/class-conformkit-settings.php:531
+#: includes/class-conformkit-settings.php:386 includes/class-conformkit-settings.php:459 includes/class-conformkit-settings.php:533
 msgid "Legal guarantee notice"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:384
+#: includes/class-conformkit-settings.php:386
 msgid "The official EU notice on the legal guarantee of conformity, shown on your site in the right language."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:387
+#: includes/class-conformkit-settings.php:389
 msgid "Notice page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:388
+#: includes/class-conformkit-settings.php:390
 msgid "ConformKit created this page on activation. It shows the official notice in the language of the site."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:391
+#: includes/class-conformkit-settings.php:393
 msgid "Page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:396
+#: includes/class-conformkit-settings.php:398
 msgid "Not created yet"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:401
+#: includes/class-conformkit-settings.php:403
 msgid "Status"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:404 includes/class-conformkit-shop-settings.php:446
+#: includes/class-conformkit-settings.php:406 includes/class-conformkit-shop-settings.php:446
 msgid "Published"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:406
+#: includes/class-conformkit-settings.php:408
 msgid "Not published"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:411
+#: includes/class-conformkit-settings.php:413
 msgid "Official files"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:421
+#: includes/class-conformkit-settings.php:423
 msgid "Shortcode"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:423
+#: includes/class-conformkit-settings.php:425
 msgid "The shortcode places the notice itself anywhere else."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:429
+#: includes/class-conformkit-settings.php:431
 msgid "For WooCommerce shops"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:430
+#: includes/class-conformkit-settings.php:432
 msgid "The withdrawal button, the model withdrawal form, the lowest price of the last 30 days, the GARAN label, product safety information and the defect claim form are under ConformKit > Shop. Each one is off until you turn it on."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:434 includes/class-conformkit-shop-settings.php:425
+#: includes/class-conformkit-settings.php:436 includes/class-conformkit-shop-settings.php:425
 msgid "Withdrawal button"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:435 includes/class-conformkit-shop-settings.php:481
+#: includes/class-conformkit-settings.php:437 includes/class-conformkit-shop-settings.php:481
 msgid "Lowest price of the last 30 days"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:437 includes/class-conformkit-shop-settings.php:528
+#: includes/class-conformkit-settings.php:439 includes/class-conformkit-shop-settings.php:528
 msgid "Defect claims (legal guarantee)"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:442
+#: includes/class-conformkit-settings.php:444
 msgid "On"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:442
+#: includes/class-conformkit-settings.php:444
 msgid "Off"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:445
+#: includes/class-conformkit-settings.php:447
 msgid "Open the shop settings"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:449
+#: includes/class-conformkit-settings.php:451
 msgid "Legal"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:450
+#: includes/class-conformkit-settings.php:452
 msgid "The notice and label templates are published by the European Commission and reused under CC BY 4.0 (Decision 2011/833/EU). ConformKit is an independent product and is not affiliated with, nor endorsed by, the European Commission. Responsibility for the data entered and for displaying the notice correctly remains with the trader."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:457
+#: includes/class-conformkit-settings.php:459
 msgid "Where the link to the notice is shown on your site, how it looks and which page it opens."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:462
+#: includes/class-conformkit-settings.php:464
 msgid "Language"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:463
+#: includes/class-conformkit-settings.php:465
 msgid "The notice must be in the language of the country where the goods are offered."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:467
+#: includes/class-conformkit-settings.php:469
 msgid "Follow the site language"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:474
+#: includes/class-conformkit-settings.php:476
 msgid "WPML and Polylang are followed automatically."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:480
+#: includes/class-conformkit-settings.php:482
 msgid "Where the notice appears"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:481
+#: includes/class-conformkit-settings.php:483
 msgid "Choose where and how the link to the notice is shown on your site."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:485
+#: includes/class-conformkit-settings.php:487
 msgid "Link in the footer"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:487
+#: includes/class-conformkit-settings.php:489
 msgid "Reminder at the WooCommerce checkout"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:487
+#: includes/class-conformkit-settings.php:489
 msgid "The popup shows the official notice without leaving the checkout. Without JavaScript, the link still opens the page."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:488
+#: includes/class-conformkit-settings.php:490
 msgid "On the WooCommerce product page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:488
+#: includes/class-conformkit-settings.php:490
 msgid "Under the add to cart button, on every product."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:493
+#: includes/class-conformkit-settings.php:495
 msgid "Shortcode: places the notice itself anywhere"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:501
+#: includes/class-conformkit-settings.php:503
 msgid "Where the link points"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:502
+#: includes/class-conformkit-settings.php:504
 msgid "Choose which page displays the notice."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:506
+#: includes/class-conformkit-settings.php:508
 msgid "The page created by ConformKit"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:507
+#: includes/class-conformkit-settings.php:509
 msgid "Shows the official notice, kept in step with the plugin."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:508
+#: includes/class-conformkit-settings.php:510
 msgid "Recommended"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:511
+#: includes/class-conformkit-settings.php:513
 msgid "A page of my own"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:512
+#: includes/class-conformkit-settings.php:514
 msgid "Any page on your site, by its address."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:514
+#: includes/class-conformkit-settings.php:516
 msgid "Address of your page"
 msgstr ""
 
-#: includes/class-conformkit-settings.php:522
+#: includes/class-conformkit-settings.php:524
 msgid "The page you point to must display the notice itself."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:522
+#: includes/class-conformkit-settings.php:524
 msgid "The regulation requires the notice to be shown, not merely linked."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:523
+#: includes/class-conformkit-settings.php:525
 msgid "ConformKit cannot check a page it did not build. Leave the field empty and the link falls back to the ConformKit page."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:531
-msgid "Requirements that apply only when you sell to consumers in a given country."
+#: includes/class-conformkit-settings.php:533
+msgid "Choose the country of your shop to see what it asks you to show, besides the legal guarantee notice."
 msgstr ""
 
-#: includes/class-conformkit-settings.php:540
+#: includes/class-conformkit-settings.php:544
 msgid "Maintenance"
 msgstr ""
 

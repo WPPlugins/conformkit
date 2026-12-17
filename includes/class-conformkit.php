@@ -31,6 +31,7 @@ class ConformKit {
 		ConformKit_Odr::init();
 		ConformKit_Anpc::init();
 		ConformKit_Mediator::init();
+		ConformKit_Complaints_Book::init();
 
 		// ACSD - Pagina ștearsă se reface și fără reactivare (inclusiv pe multisite).
 		add_action( 'admin_init', array( 'ConformKit_Notice', 'ensure_page' ) );
@@ -114,6 +115,8 @@ class ConformKit {
 			// ACSD - Read in wp_footer: must exist (autoload) so a missing option costs no query.
 			'conformkit_anpc_sal'        => 'off',
 			'conformkit_mediator'        => ConformKit_Mediator::defaults(),
+			'conformkit_country'         => '',
+			'conformkit_complaints_book' => 'off',
 		);
 		foreach ( $defaults as $key => $value ) {
 			if ( false === get_option( $key, false ) ) {

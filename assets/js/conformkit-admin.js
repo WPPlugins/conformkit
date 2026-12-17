@@ -237,3 +237,28 @@
 		}
 	} );
 } )();
+
+/* ACSD - Country rules: show only what the chosen country asks for; a part whose switch is on stays visible. */
+( function () {
+	'use strict';
+
+	var select = document.querySelector( '[data-ck-country-select]' );
+	if ( ! select ) {
+		return;
+	}
+	var parts = document.querySelectorAll( '[data-ck-country]' );
+	var label = document.querySelector( '[data-ck-label]' );
+
+	function sync() {
+		for ( var i = 0; i < parts.length; i++ ) {
+			var codes = parts[ i ].getAttribute( 'data-ck-country' ).split( ' ' );
+			var keep  = document.getElementById( parts[ i ].getAttribute( 'data-ck-keep' ) || '' );
+			parts[ i ].hidden = -1 === codes.indexOf( select.value ) && ! ( keep && keep.checked );
+		}
+		if ( label ) {
+			label.placeholder = label.getAttribute( '' === select.value || 'FR' === select.value ? 'data-ck-label-fr' : 'data-ck-label' );
+		}
+	}
+
+	select.addEventListener( 'change', sync );
+} )();
