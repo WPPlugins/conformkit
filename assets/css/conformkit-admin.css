@@ -392,3 +392,31 @@ input[type=checkbox].conformkit-switch:focus-visible { outline: 2px solid #a3287
 	.ck-toolbar .ck-segments { width: 100%; }
 	.ck-empty { text-align: left; }
 }
+
+/* ACSD - Setup wizard */
+.ck-setup { max-width: 1000px; }
+.ck-admin .ck-steps { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ck-steps li { flex: 1 1 0; min-width: 0; margin: 0; }
+.ck-admin .ck-steps a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 2px; border-top: 3px solid rgba(27, 18, 38, .14); color: var(--soft); font-size: 13px; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.ck-admin .ck-steps .is-done a { border-top-color: var(--violet); }
+.ck-admin .ck-steps a[aria-current] { border-top-color: var(--pink); color: var(--text); }
+.ck-steps__nr { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--night-2); color: var(--violet); font-size: 12px; font-weight: 700; }
+.ck-admin .ck-steps__nr .ck-i { width: 14px; height: 14px; }
+.ck-steps a[aria-current] .ck-steps__nr { background: var(--violet); color: #fff; }
+.ck-setup__page { max-width: 420px; margin-top: 12px; }
+.ck-steps--many .ck-steps__label { font-size: 12px; }
+.ck-admin .ck-steps--many a { flex-direction: column; justify-content: flex-start; gap: 4px; text-align: center; }
+@media (max-width: 1100px) {
+	.ck-steps--many .ck-steps__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.ck-admin .ck-steps--many a { position: relative; align-items: center; justify-content: center; }
+}
+.ck-setup .ck-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ck-setup .ck-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.ck-setup .ck-checks li:first-child { border-top: 0; }
+@media (max-width: 782px) {
+	.ck-steps__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.ck-admin .ck-steps a { position: relative; justify-content: center; }
+	.ck-setup__nav .button { flex: 1 1 100%; }
+	.ck-setup .ck-checks li { grid-template-columns: auto minmax(0, 1fr); }
+	.ck-setup .ck-checks .ck-link { grid-column: 2; }
+}

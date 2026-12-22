@@ -350,39 +350,101 @@ class ConformKit_Shop_Settings {
 		}
 		check_admin_referer( 'conformkit_create_page' );
 
+		$id = self::make_page( 'withdrawal_page' );
+		if ( $id ) {
+			update_option( 'conformkit_withdrawal_page', $id, true );
+		}
+
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&conformkit_created=' . ( $id ? 1 : 0 ) ) );
+		exit;
+	}
+
+	/**
+	 * ACSD - Publishes the withdrawal page (form + model form) or the claim page.
+	 *
+	 * @param string $key withdrawal_page | claims_page.
+	 * @return int Page id, 0 = not created.
+	 */
+	public static function make_page( $key ) {
+		if ( ! current_user_can( 'publish_pages' ) ) {
+			return 0;
+		}
+		$title = __( 'Withdrawal from contract', 'conformkit' );
+		$codes = array( ConformKit_Withdrawal::SHORTCODE, ConformKit_Model_Form::SHORTCODE );
+		if ( 'claims_page' === $key ) {
+			if ( ! class_exists( 'ConformKit_Claim' ) ) {
+				return 0;
+			}
+			$title = __( 'Report a defect', 'conformkit' );
+			$codes = array( ConformKit_Claim::SHORTCODE );
+		}
+		$content = array();
+		foreach ( $codes as $code ) {
+			$content[] = '<!-- wp:shortcode -->[' . $code . ']<!-- /wp:shortcode -->';
+		}
 		$id = wp_insert_post(
 			array(
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
-				'post_title'   => __( 'Withdrawal from contract', 'conformkit' ),
-				'post_content' => '<!-- wp:shortcode -->[' . ConformKit_Withdrawal::SHORTCODE . ']<!-- /wp:shortcode -->' . "\n\n" . '<!-- wp:shortcode -->[' . ConformKit_Model_Form::SHORTCODE . ']<!-- /wp:shortcode -->',
+				'post_title'   => $title,
+				'post_content' => implode( "\n\n", $content ),
 			)
 		);
+		return is_wp_error( $id ) ? 0 : (int) $id;
+	}
 
-		if ( $id && ! is_wp_error( $id ) ) {
-			update_option( 'conformkit_withdrawal_page', (int) $id, true );
+	/**
+	 * ACSD - The page set for a tool, else a published page that already has its form (0 = none).
+	 *
+	 * @param string $key  withdrawal_page | claims_page.
+	 * @param string $code Shortcode.
+	 * @return int
+	 */
+	public static function chosen_or_found( $key, $code ) {
+		$id = self::sanitize_page( self::get( $key ) );
+		if ( $id ) {
+			return $id;
 		}
-
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&conformkit_created=' . ( $id && ! is_wp_error( $id ) ? 1 : 0 ) ) );
-		exit;
+		$base      = array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'numberposts' => 20,
+			'fields'      => 'ids',
+			'orderby'     => 'ID',
+			'order'       => 'ASC',
+		);
+		$elementor = array(
+			'key'     => '_elementor_data',
+			'value'   => '[' . $code,
+			'compare' => 'LIKE',
+		);
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Once, on one admin screen.
+		$ids = array_merge( get_posts( $base + array( 's' => $code ) ), get_posts( $base + array( 'meta_query' => array( $elementor ) ) ) );
+		foreach ( $ids as $found ) {
+			if ( self::page_has( (int) $found, $code ) ) {
+				return (int) $found;
+			}
+		}
+		return 0;
 	}
 
 	/**
 	 * ACSD - Pagina aleasă conține formularul? Verificăm conținutul și datele Elementor.
 	 *
-	 * @param int $id Pagina.
+	 * @param int    $id   Pagina.
+	 * @param string $code Shortcode.
 	 * @return bool
 	 */
-	protected static function page_has_form( $id ) {
+	public static function page_has( $id, $code ) {
 		$post = get_post( $id );
 		if ( ! $post ) {
 			return false;
 		}
-		if ( has_shortcode( $post->post_content, ConformKit_Withdrawal::SHORTCODE ) ) {
+		if ( has_shortcode( $post->post_content, $code ) ) {
 			return true;
 		}
 		$data = (string) get_post_meta( $id, '_elementor_data', true );
-		return false !== strpos( $data, ConformKit_Withdrawal::SHORTCODE );
+		return 1 === preg_match( '/\[' . preg_quote( $code, '/' ) . '[\s\]]/', $data );
 	}
 
 	/**
@@ -448,7 +510,7 @@ class ConformKit_Shop_Settings {
 												<?php endif; ?>
 												<a class="ck-link" href="<?php echo esc_url( self::create_url() ); ?>"><?php esc_html_e( 'Create a new page', 'conformkit' ); ?></a>
 											</div>
-											<?php if ( $page_id && ! self::page_has_form( $page_id ) ) : ?>
+											<?php if ( $page_id && ! self::page_has( $page_id, ConformKit_Withdrawal::SHORTCODE ) ) : ?>
 												<div class="ck-alert ck-alert--err" role="note"><?php ConformKit_Admin_UI::e_icon( 'alert' ); ?><p><?php esc_html_e( 'This page does not contain the withdrawal form shortcode yet. Add it, or the button leads to a page without the form.', 'conformkit' ); ?></p></div>
 											<?php endif; ?>
 										</div>

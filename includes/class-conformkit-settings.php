@@ -38,8 +38,8 @@ class ConformKit_Settings {
 			'conformkit-admin',
 			'conformkitAdmin',
 			array(
-				'copied' => __( 'Copied', 'conformkit' ),
-				'copy'   => __( 'Copy', 'conformkit' ),
+				'copied'  => __( 'Copied', 'conformkit' ),
+				'copy'    => __( 'Copy', 'conformkit' ),
 				'unsaved' => __( 'unsaved changes', 'conformkit' ),
 			)
 		);
@@ -347,6 +347,46 @@ class ConformKit_Settings {
 	}
 
 	/**
+	 * ACSD - Language of the notice (Display tab and setup wizard).
+	 *
+	 * @return void
+	 */
+	public static function language_card() {
+		?>
+		<div class="ck-card ck-card--row">
+			<div class="ck-card__half">
+				<h3><label for="conformkit_language"><?php esc_html_e( 'Language', 'conformkit' ); ?></label></h3>
+				<p class="ck-muted"><?php esc_html_e( 'The notice must be in the language of the country where the goods are offered.', 'conformkit' ); ?></p>
+			</div>
+			<div class="ck-card__half">
+				<select name="conformkit_language" id="conformkit_language">
+					<option value=""><?php esc_html_e( 'Follow the site language', 'conformkit' ); ?></option>
+					<?php foreach ( ConformKit_Assets::LOCALES as $code ) : ?>
+						<option value="<?php echo esc_attr( $code ); ?>" <?php selected( get_option( 'conformkit_language', '' ), $code ); ?>>
+							<?php echo esc_html( ConformKit_Assets::language_name( $code ) ); ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+				<p class="ck-note"><?php esc_html_e( 'WPML and Polylang are followed automatically.', 'conformkit' ); ?></p>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * ACSD - The placement rows this site has (Display tab and setup wizard).
+	 *
+	 * @return void
+	 */
+	public static function placements() {
+		self::placement( 'conformkit_footer_link', 'text', 'conformkit_footer_action', 'link', __( 'Link in the footer', 'conformkit' ), 'footer', __( 'Legal guarantee', 'conformkit' ) );
+		if ( class_exists( 'WooCommerce' ) ) {
+			self::placement( 'conformkit_checkout', 'text', 'conformkit_checkout_action', 'popup', __( 'Reminder at the WooCommerce checkout', 'conformkit' ), 'bag', __( 'Your legal guarantee of conformity', 'conformkit' ), __( 'The popup shows the official notice without leaving the checkout. Without JavaScript, the link still opens the page.', 'conformkit' ) );
+			self::placement( 'conformkit_product', 'off', 'conformkit_product_action', 'popup', __( 'On the WooCommerce product page', 'conformkit' ), 'tag', __( 'Legal guarantee of conformity', 'conformkit' ), __( 'Under the add to cart button, on every product.', 'conformkit' ) );
+		}
+	}
+
+	/**
 	 * ACSD - Settings screen: header, tabs, one form with three panels, Advanced outside the form.
 	 *
 	 * @return void
@@ -424,6 +464,7 @@ class ConformKit_Settings {
 									<?php ConformKit_Admin_UI::copy_box( '[conformkit_notice]' ); ?>
 									<p class="ck-note"><?php esc_html_e( 'The shortcode places the notice itself anywhere else.', 'conformkit' ); ?></p>
 								</div>
+								<div><a class="button ck-btn" href="<?php echo esc_url( ConformKit_Setup::url( 'shop' ) ); ?>"><?php esc_html_e( 'Run the setup again', 'conformkit' ); ?></a></div>
 							</div>
 							<div class="ck-col">
 								<?php if ( $woo ) : ?>
@@ -459,23 +500,7 @@ class ConformKit_Settings {
 						<?php ConformKit_Admin_UI::title( __( 'Legal guarantee notice', 'conformkit' ), __( 'Display', 'conformkit' ), __( 'Where the link to the notice is shown on your site, how it looks and which page it opens.', 'conformkit' ) ); ?>
 						<div class="ck-grid">
 							<div class="ck-col">
-								<div class="ck-card ck-card--row">
-									<div class="ck-card__half">
-										<h3><label for="conformkit_language"><?php esc_html_e( 'Language', 'conformkit' ); ?></label></h3>
-										<p class="ck-muted"><?php esc_html_e( 'The notice must be in the language of the country where the goods are offered.', 'conformkit' ); ?></p>
-									</div>
-									<div class="ck-card__half">
-										<select name="conformkit_language" id="conformkit_language">
-											<option value=""><?php esc_html_e( 'Follow the site language', 'conformkit' ); ?></option>
-											<?php foreach ( ConformKit_Assets::LOCALES as $code ) : ?>
-												<option value="<?php echo esc_attr( $code ); ?>" <?php selected( get_option( 'conformkit_language', '' ), $code ); ?>>
-													<?php echo esc_html( ConformKit_Assets::language_name( $code ) ); ?>
-												</option>
-											<?php endforeach; ?>
-										</select>
-										<p class="ck-note"><?php esc_html_e( 'WPML and Polylang are followed automatically.', 'conformkit' ); ?></p>
-									</div>
-								</div>
+								<?php self::language_card(); ?>
 
 								<div class="ck-card">
 									<div>
@@ -483,13 +508,7 @@ class ConformKit_Settings {
 										<p class="ck-muted"><?php esc_html_e( 'Choose where and how the link to the notice is shown on your site.', 'conformkit' ); ?></p>
 									</div>
 									<div class="ck-rows">
-										<?php
-										self::placement( 'conformkit_footer_link', 'text', 'conformkit_footer_action', 'link', __( 'Link in the footer', 'conformkit' ), 'footer', __( 'Legal guarantee', 'conformkit' ) );
-										if ( $woo ) {
-											self::placement( 'conformkit_checkout', 'text', 'conformkit_checkout_action', 'popup', __( 'Reminder at the WooCommerce checkout', 'conformkit' ), 'bag', __( 'Your legal guarantee of conformity', 'conformkit' ), __( 'The popup shows the official notice without leaving the checkout. Without JavaScript, the link still opens the page.', 'conformkit' ) );
-											self::placement( 'conformkit_product', 'off', 'conformkit_product_action', 'popup', __( 'On the WooCommerce product page', 'conformkit' ), 'tag', __( 'Legal guarantee of conformity', 'conformkit' ), __( 'Under the add to cart button, on every product.', 'conformkit' ) );
-										}
-										?>
+										<?php self::placements(); ?>
 									</div>
 									<div class="ck-stack ck-divide">
 										<span class="ck-label"><?php esc_html_e( 'Shortcode: places the notice itself anywhere', 'conformkit' ); ?></span>

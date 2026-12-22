@@ -104,7 +104,15 @@ class ConformKit_Complaints_Book {
 				<?php ConformKit_Admin_UI::copy_box( '[conformkit_complaints_book]' ); ?>
 				<div class="ck-alert" role="note">
 					<?php ConformKit_Admin_UI::e_icon( 'info' ); ?>
-					<p><?php esc_html_e( 'The link opens livroreclamacoes.pt. Register your business on that platform first. Use the shortcode to place the link yourself.', 'conformkit' ); ?></p>
+					<div>
+						<p><?php esc_html_e( 'The link opens livroreclamacoes.pt. Register your business on that platform first. Use the shortcode to place the link yourself.', 'conformkit' ); ?></p>
+						<p class="ck-muted">
+							<?php
+							/* translators: %s: "ConformKit Pro" as a link */
+							ConformKit_Admin_UI::pro_widget( 'complaints', __( '%s adds an Elementor widget and a block for this link.', 'conformkit' ) );
+							?>
+						</p>
+					</div>
 				</div>
 			</div>
 		</div>

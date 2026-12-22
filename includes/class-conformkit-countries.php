@@ -21,6 +21,9 @@ class ConformKit_Countries {
 
 	const DIRECTIVE = 'Directive 2013/11/EU, Article 13';
 
+	// ACSD - Belgium: from this day every business must take part before the Consumer Ombudsman Service (law of 30 October 2026, Art. 24 and 33).
+	const BE_FROM = '2027-01-01';
+
 	/**
 	 * ACSD - Country code => flag code of ConformKit_Admin_UI::flag().
 	 */
@@ -95,19 +98,27 @@ class ConformKit_Countries {
 
 	/**
 	 * ACSD - Rule of a country for the dispute body block.
-	 * duty: all = shops in general, if = only when joined or obliged, size = Germany, choice = Slovenia, extra = Romania (optional block).
+	 * duty: all = shops in general, if = only when joined or obliged, size = Germany, choice = Slovenia, extra = Romania (optional block), soon = Belgium until BE_FROM.
 	 * need = without these nothing is shown; advise = shown without them, with a warning.
 	 *
-	 * @param string $code Country code ('' = not chosen).
+	 * @param string $code  Country code ('' = not chosen).
+	 * @param string $today Y-m-d, '' = today.
 	 * @return array{duty:string,law:string,need:array<int,string>,advise:array<int,string>,usual:string}
 	 */
-	public static function rule( $code ) {
+	public static function rule( $code, $today = '' ) {
 		$rules = array(
 			'AT' => array( 'law' => 'Alternative-Streitbeilegung-Gesetz (AStG), § 19' ),
+			'BE' => array(
+				'duty'   => ( '' === $today ? gmdate( 'Y-m-d' ) : $today ) >= self::BE_FROM ? 'all' : 'soon',
+				'law'    => 'Wetboek van economisch recht / Code de droit économique, art. XVI.4, XVI.16/1',
+				'advise' => array( 'address' ),
+				'usual'  => 'Consumentenombudsdienst / Service de médiation pour le consommateur',
+			),
 			'BG' => array(
 				'duty' => 'all',
 				'law'  => 'Закон за защита на потребителите, чл. 181н',
 			),
+			'CY' => array( 'law' => 'Ν. 85(Ι)/2017, άρθρο 14' ),
 			'CZ' => array(
 				'duty'  => 'all',
 				'law'   => 'Zákon č. 634/1992 Sb., § 14',
@@ -168,6 +179,8 @@ class ConformKit_Countries {
 				'duty' => 'all',
 				'law'  => 'Patērētāju tiesību aizsardzības likums, 19.1 pants',
 			),
+			'MT' => array( 'law' => 'S.L. 378.18, regulation 14' ),
+			'NL' => array( 'law' => 'Implementatiewet buitengerechtelijke geschillenbeslechting consumenten, artikel 12' ),
 			'PL' => array( 'law' => 'Ustawa z 23 września 2016 r. o pozasądowym rozwiązywaniu sporów konsumenckich, art. 31' ),
 			'PT' => array( 'law' => 'Lei n.º 144/2015, artigo 18.º' ),
 			'RO' => array( 'duty' => 'extra' ),

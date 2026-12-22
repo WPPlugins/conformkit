@@ -4,7 +4,7 @@ Tags: compliance, consumer rights, legal guarantee, warranty, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.2
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,20 @@ checkout, and it is printed only once either way.
 2. The reminder at checkout, opening the notice without taking the customer away from the order.
 
 == Changelog ==
+
+= 0.8.1 =
+* Withdrawal form: the one-withdrawal-per-order rule is checked again at confirmation, so two open confirmations cannot save two statements.
+* Setup wizard: each screen has its own page title.
+* Uninstall also removes the button label setting.
+
+= 0.8.0 =
+* New: setup wizard. Short screens for your country and language, where the notice appears, your company, the shop tools and the country rules, with a summary of what is still missing. It opens once after a new installation and can be run again with the Setup button. Sites that update are left as they are.
+* Fix: the notice and the GARAN label also show on product layouts made with Elementor Pro, once, under the add to cart form.
+* Fix: two Romanian texts with a number were always shown in English.
+* Fix: a wrong address in the hidden URL field goes back to the saved one.
+* Country rules: the hints name the widgets that your version of ConformKit Pro has.
+* Country rules: Belgium follows the law of 30 October 2026 (businesses must take part before the Consumer Ombudsman Service from 1 January 2027). Cyprus, Malta and the Netherlands now cite the national law.
+* Developers: filters conformkit_setup_steps and conformkit_setup_checks, action conformkit_setup_done; hooks conformkit_withdrawal_external, conformkit_withdrawal_prefill and conformkit_withdrawal_saved for contracts made outside WooCommerce.
 
 = 0.7.2 =
 * Country rules: choose the country of your shop (all 27 EU countries) and see what that country asks you to show, with the legal basis. Romania: the ANPC SAL pictogram. France: the consumer mediator. Portugal: new link to the electronic complaints book, shortcode [conformkit_complaints_book]. Other countries: your consumer dispute body.

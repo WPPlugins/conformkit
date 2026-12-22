@@ -11,6 +11,12 @@
 	function sync() {
 		var custom   = document.querySelector( '[data-conformkit-target][value="custom"]' );
 		field.hidden = ! ( custom && custom.checked );
+
+		// ACSD - Not disabled: WordPress would save it as empty. A bad address left behind goes back to the saved one.
+		var input = field.querySelector( 'input' );
+		if ( field.hidden && input && ! input.validity.valid ) {
+			input.value = input.defaultValue;
+		}
 	}
 
 	for ( var i = 0, n = radios.length; i < n; i++ ) {
@@ -120,7 +126,7 @@
 		} );
 	}
 
-	// ACSD - An invalid field in a hidden panel or box: show it, so the browser can report it (else Save does nothing).
+	// ACSD - An invalid field in a hidden panel: show the panel.
 	var form = document.getElementById( 'conformkit-settings-form' );
 	if ( form ) {
 		form.addEventListener( 'invalid', function ( e ) {
@@ -128,13 +134,6 @@
 			var panel = el.closest ? el.closest( '[data-ck-panel]' ) : null;
 			if ( panel && panel.hidden ) {
 				show( panel.getAttribute( 'data-ck-panel' ), true );
-			}
-			var box = el.parentNode;
-			while ( box && box !== form ) {
-				if ( box.hidden ) {
-					box.hidden = false;
-				}
-				box = box.parentNode;
 			}
 		}, true );
 	}
@@ -261,4 +260,25 @@
 	}
 
 	select.addEventListener( 'change', sync );
+} )();
+
+/* ACSD - An invalid field in a closed box (settings and setup wizard): open it, so the browser can report it (else Save does nothing). */
+( function () {
+	'use strict';
+
+	var forms = document.querySelectorAll( '#conformkit-settings-form, #conformkit-setup-form' );
+
+	function open( e ) {
+		var box = e.target.parentNode;
+		while ( box && box !== e.currentTarget ) {
+			if ( box.hidden ) {
+				box.hidden = false;
+			}
+			box = box.parentNode;
+		}
+	}
+
+	for ( var i = 0; i < forms.length; i++ ) {
+		forms[ i ].addEventListener( 'invalid', open, true );
+	}
 } )();

@@ -280,11 +280,51 @@ class ConformKit_Notice {
 	}
 
 	/**
+	 * ACSD - Leagă o plasare de pagina produsului. Paginile făcute cu Elementor Pro nu rulează
+	 * woocommerce_single_product_summary, dar formularul de coș rulează hook-ul lui.
+	 *
+	 * @param callable $callback Funcția care afișează.
+	 * @param int      $priority Prioritatea.
+	 * @return void
+	 */
+	public static function place( $callback, $priority ) {
+		add_action( 'woocommerce_single_product_summary', $callback, $priority );
+		add_action( 'woocommerce_after_add_to_cart_form', $callback, $priority );
+	}
+
+	/**
+	 * ACSD - Afișăm acum? Sub formular doar în afara rezumatului, doar pentru produsul paginii, o singură dată.
+	 *
+	 * @param string $key Plasarea (notice, garan).
+	 * @return bool
+	 */
+	public static function can_place( $key ) {
+		static $done = array();
+		global $product;
+		$id = $product instanceof WC_Product ? $product->get_id() : 0;
+
+		if ( ! doing_action( 'woocommerce_after_add_to_cart_form' ) ) {
+			return ! isset( $done[ $key ][ $id ] );
+		}
+		if ( doing_action( 'woocommerce_single_product_summary' ) || did_action( 'woocommerce_single_product_summary' ) ) {
+			return false;
+		}
+		if ( ! $id || ! is_product() || get_queried_object_id() !== $id || isset( $done[ $key ][ $id ] ) ) {
+			return false;
+		}
+		$done[ $key ][ $id ] = true;
+		return true;
+	}
+
+	/**
 	 * ACSD - Pe pagina produsului WooCommerce, sub butonul de coș.
 	 *
 	 * @return void
 	 */
 	public static function product_notice() {
+		if ( ! self::can_place( 'notice' ) ) {
+			return;
+		}
 		self::placement(
 			self::display_mode( 'conformkit_product', 'off' ),
 			'conformkit-product',

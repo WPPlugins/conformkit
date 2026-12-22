@@ -32,6 +32,7 @@ class ConformKit {
 		ConformKit_Anpc::init();
 		ConformKit_Mediator::init();
 		ConformKit_Complaints_Book::init();
+		ConformKit_Setup::init();
 
 		// ACSD - Pagina ștearsă se reface și fără reactivare (inclusiv pe multisite).
 		add_action( 'admin_init', array( 'ConformKit_Notice', 'ensure_page' ) );
@@ -48,7 +49,7 @@ class ConformKit {
 
 		// ACSD - Pe pagina produsului, doar dacă plasarea e pornită.
 		if ( 'off' !== ConformKit_Notice::display_mode( 'conformkit_product', 'off' ) ) {
-			add_action( 'woocommerce_single_product_summary', array( 'ConformKit_Notice', 'product_notice' ), 36 );
+			ConformKit_Notice::place( array( 'ConformKit_Notice', 'product_notice' ), 36 );
 		}
 
 		// ACSD - Checkout pe blocuri: nu folosește hook-urile clasice, deci adăugăm după bloc.
@@ -87,10 +88,13 @@ class ConformKit {
 	/**
 	 * ACSD - La activare creăm pagina anunțului.
 	 *
+	 * @param bool $network Activated for the whole network?
 	 * @return void
 	 */
-	public static function activate() {
+	public static function activate( $network = false ) {
 		require_once CONFORMKIT_PATH . 'includes/class-conformkit-notice.php';
+		// ACSD - Before add_defaults(): no version marker = first time on this site, so the setup wizard opens.
+		ConformKit_Setup::start( false === get_option( 'conformkit_options_version', false ), ! $network && ! ( defined( 'WP_CLI' ) && WP_CLI ) );
 		self::add_defaults();
 		ConformKit_Notice::ensure_page( true );
 	}
@@ -135,6 +139,8 @@ class ConformKit {
 	 */
 	public static function maybe_defaults() {
 		if ( get_option( 'conformkit_options_version' ) !== CONFORMKIT_VERSION ) {
+			// ACSD - An update from before 0.5.1 has no version marker, but it has the notice page: no setup there.
+			ConformKit_Setup::start( false === get_option( 'conformkit_options_version', false ) && false === get_option( 'conformkit_page_id', false ) );
 			self::add_defaults();
 		}
 	}

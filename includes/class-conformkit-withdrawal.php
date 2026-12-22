@@ -335,16 +335,25 @@ class ConformKit_Withdrawal {
 
 		// ACSD - Cererile goale nu consumă din limită: verificăm câmpurile înainte.
 		if ( ! self::woo() ) {
-			if ( '' === $input['name'] || ! is_email( $input['email'] ) || '' === $input['number'] || '' === $input['items'] ) {
+			if ( '' === $input['name'] || ! is_email( $input['email'] ) || '' === $input['number'] || ( '' === $input['items'] && ! has_filter( 'conformkit_withdrawal_external' ) ) ) {
+				self::$state['error'] = __( 'Please fill in your name, a valid email address, the contract reference and what you withdraw from.', 'conformkit' );
+				return;
+			}
+			if ( ! self::rate_ok( 'ip', self::client_ip(), 10 ) ) {
+				self::$state['error'] = __( 'Too many attempts. Please try again in 15 minutes.', 'conformkit' );
+				return;
+			}
+			$external = self::external( $input );
+			if ( $external ) {
+				self::step_external( $input, $external );
+				return;
+			}
+			if ( '' === $input['items'] ) {
 				self::$state['error'] = __( 'Please fill in your name, a valid email address, the contract reference and what you withdraw from.', 'conformkit' );
 				return;
 			}
 			if ( ! self::mail_allowed( $input['email'] ) ) {
 				self::$state['error'] = __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' );
-				return;
-			}
-			if ( ! self::rate_ok( 'ip', self::client_ip(), 10 ) ) {
-				self::$state['error'] = __( 'Too many attempts. Please try again in 15 minutes.', 'conformkit' );
 				return;
 			}
 			$token = wp_generate_password( 40, false, false );
@@ -381,29 +390,22 @@ class ConformKit_Withdrawal {
 			return;
 		}
 
-		$order = self::find_order( $input['number'], $input['email'], $input['key'] );
+		// ACSD - WooCommerce first; an extension answers only for a number WooCommerce does not know.
+		$order    = self::find_order( $input['number'], $input['email'], $input['key'] );
+		$external = $order ? null : self::external( $input );
+		if ( $external ) {
+			self::step_external( $input, $external );
+			return;
+		}
 		if ( ! $order ) {
 			self::rate_hit( 'order', $order_key );
 			self::$state['error'] = __( 'No order matches this order number and email address.', 'conformkit' );
 			return;
 		}
 
-		// ACSD - O singură retragere completă pe comandă; una parțială cel mult o dată la 24 de ore.
-		$prev_row = self::previous( $order );
-		if ( $prev_row && 'partial' !== $prev_row['note'] ) {
-			self::$state['error'] = sprintf(
-				/* translators: %s: date and time */
-				__( 'A withdrawal for this order was already received on %s. For anything else, please contact us by email.', 'conformkit' ),
-				self::format_time( $prev_row['submitted_at'] )
-			);
-			return;
-		}
-		if ( $prev_row && strtotime( $prev_row['submitted_at'] . ' UTC' ) > time() - DAY_IN_SECONDS ) {
-			self::$state['error'] = sprintf(
-				/* translators: %s: date and time */
-				__( 'A partial withdrawal for this order was received on %s. You can send another one after 24 hours, or contact us by email.', 'conformkit' ),
-				self::format_time( $prev_row['submitted_at'] )
-			);
+		$refusal = self::refusal( self::previous( $order ) );
+		if ( '' !== $refusal ) {
+			self::$state['error'] = $refusal;
 			return;
 		}
 
@@ -428,6 +430,120 @@ class ConformKit_Withdrawal {
 	}
 
 	/**
+	 * ACSD - O singură retragere completă pe comandă; una parțială cel mult o dată la 24 de ore.
+	 *
+	 * @param array<mixed>|null $prev Ultima retragere a comenzii.
+	 * @return string Mesajul de refuz sau ''.
+	 */
+	protected static function refusal( $prev ) {
+		if ( ! $prev ) {
+			return '';
+		}
+		if ( 'partial' !== $prev['note'] ) {
+			return sprintf(
+				/* translators: %s: date and time */
+				__( 'A withdrawal for this order was already received on %s. For anything else, please contact us by email.', 'conformkit' ),
+				self::format_time( $prev['submitted_at'] )
+			);
+		}
+		if ( strtotime( $prev['submitted_at'] . ' UTC' ) <= time() - DAY_IN_SECONDS ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: %s: date and time */
+			__( 'A partial withdrawal for this order was received on %s. You can send another one after 24 hours, or contact us by email.', 'conformkit' ),
+			self::format_time( $prev['submitted_at'] )
+		);
+	}
+
+	/**
+	 * ACSD - A contract kept by another plugin (for example Easy Digital Downloads), found by number and email.
+	 *
+	 * @param array<string,string> $input Step 1 fields.
+	 * @return array<string,mixed>|null
+	 */
+	protected static function external( $input ) {
+		/**
+		 * ACSD - Let an extension recognise a contract that is not a WooCommerce order.
+		 * Return an array only when both the number and the email match the contract, else the value received.
+		 * Keys: number, email, items (all goods or services, one per line), late (bool),
+		 * error (string shown instead of step 2, e.g. already withdrawn), ref (scalar, returned in conformkit_withdrawal_saved).
+		 *
+		 * @param array<string,mixed>|null $contract Null.
+		 * @param string                   $number   Number typed by the customer.
+		 * @param string                   $email    Email typed by the customer.
+		 */
+		$found = apply_filters( 'conformkit_withdrawal_external', null, $input['number'], $input['email'] );
+		if ( ! is_array( $found ) || empty( $found['number'] ) || empty( $found['email'] ) || 0 !== strcasecmp( (string) $found['email'], $input['email'] ) ) {
+			return null;
+		}
+		return array(
+			'number' => mb_substr( sanitize_text_field( (string) $found['number'] ), 0, self::MAX['number'] ),
+			'email'  => sanitize_email( (string) $found['email'] ),
+			'items'  => isset( $found['items'] ) ? sanitize_textarea_field( (string) $found['items'] ) : '',
+			'late'   => ! empty( $found['late'] ),
+			'error'  => isset( $found['error'] ) ? sanitize_text_field( (string) $found['error'] ) : '',
+			'ref'    => isset( $found['ref'] ) && is_scalar( $found['ref'] ) ? (string) $found['ref'] : '',
+		);
+	}
+
+	/**
+	 * ACSD - Step 1 for such a contract: same confirmation screen, no WooCommerce order.
+	 *
+	 * @param array<string,string> $input    Step 1 fields.
+	 * @param array<string,mixed>  $external Contract from external().
+	 * @return void
+	 */
+	protected static function step_external( $input, $external ) {
+		if ( '' !== $external['error'] ) {
+			self::$state['error'] = $external['error'];
+			return;
+		}
+		if ( '' === $input['items'] && '' === $external['items'] ) {
+			self::$state['error'] = __( 'Please fill in your name, a valid email address, the contract reference and what you withdraw from.', 'conformkit' );
+			return;
+		}
+		if ( ! self::mail_allowed( $external['email'], true ) ) {
+			self::$state['error'] = __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' );
+			return;
+		}
+
+		// ACSD - Empty, or the prefilled full list left as it was = the whole contract.
+		$flat    = function ( $text ) {
+			return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+		};
+		$partial = '' !== $input['items'] && $flat( $input['items'] ) !== $flat( $external['items'] );
+
+		$input['number'] = $external['number'];
+		$input['email']  = $external['email'];
+		$input['items']  = $partial ? $input['items'] : $external['items'];
+
+		$token = wp_generate_password( 40, false, false );
+		set_transient(
+			'conformkit_w_' . $token,
+			array(
+				'order_id' => 0,
+				'number'   => $input['number'],
+				'email'    => $input['email'],
+				'name'     => $input['name'],
+				'items'    => $input['items'],
+				'address'  => $input['address'],
+				'note'     => $partial ? 'partial' : '',
+				'late'     => $external['late'] ? 1 : 0,
+				'external' => true,
+				'ref'      => $external['ref'],
+			),
+			self::TOKEN_TTL
+		);
+		self::$state = array(
+			'step'  => 2,
+			'token' => $token,
+			'order' => null,
+			'input' => $input,
+		);
+	}
+
+	/**
 	 * ACSD - Pasul 2: „Confirmați retragerea aici” — salvăm, apoi trimitem emailurile.
 	 *
 	 * @return void
@@ -436,9 +552,7 @@ class ConformKit_Withdrawal {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$token = isset( $_POST['conformkit_token'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['conformkit_token'] ) ) ) : '';
 		$data  = $token ? get_transient( 'conformkit_w_' . $token ) : false;
-
-		// ACSD - Tokenul se consumă o singură dată: doar cererea care reușește ștergerea salvează.
-		if ( ! $data || ! delete_transient( 'conformkit_w_' . $token ) ) {
+		if ( ! $data ) {
 			self::$state = array(
 				'step'  => 1,
 				'error' => __( 'This page expired. Please fill in the form again.', 'conformkit' ),
@@ -446,36 +560,33 @@ class ConformKit_Withdrawal {
 			return;
 		}
 
-		$order = ! empty( $data['order_id'] ) && self::woo() ? wc_get_order( $data['order_id'] ) : null;
-		if ( ! $order && ! empty( $data['order_id'] ) ) {
-			self::$state = array(
-				'step'  => 1,
-				'error' => __( 'No order matches this order number and email address.', 'conformkit' ),
-			);
-			return;
-		}
-
-		if ( ! $order && ! self::mail_allowed( (string) $data['email'] ) ) {
-			self::$state = array(
-				'step'  => 1,
-				'error' => __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' ),
-			);
-			return;
-		}
-
-		$id = self::save( $order, $data );
-		if ( ! $id ) {
+		// ACSD - Confirmările aceluiași contract trec pe rând: verificare + salvare sub același lacăt.
+		$lock = self::lock( $data );
+		if ( false === $lock ) {
 			self::$state = array(
 				'step'  => 1,
 				'error' => __( 'The request could not be saved. Please try again or contact us by email.', 'conformkit' ),
 			);
 			return;
 		}
+		$result = self::confirm( $token, $data );
+		self::unlock( $lock );
+
+		if ( is_string( $result ) ) {
+			self::$state = array(
+				'step'  => 1,
+				'error' => $result,
+			);
+			return;
+		}
+		list( $order, $id ) = $result;
 
 		$row = self::get( $id );
 		if ( ! $order ) {
 			self::rate_hit( 'mail', strtolower( (string) $data['email'] ), DAY_IN_SECONDS );
-			self::rate_hit( 'site', 'all', HOUR_IN_SECONDS );
+			if ( empty( $data['external'] ) ) {
+				self::rate_hit( 'site', 'all', HOUR_IN_SECONDS );
+			}
 		}
 		self::notify( $order, $row );
 
@@ -483,6 +594,97 @@ class ConformKit_Withdrawal {
 			'step' => 3,
 			'row'  => $row,
 		);
+	}
+
+	/**
+	 * ACSD - Lacăt MySQL pe contract. Unde GET_LOCK nu există, mergem mai departe: dreptul de retragere nu se blochează.
+	 *
+	 * @param array<mixed> $data Datele din pasul 1.
+	 * @return string|false Numele lacătului ('' = nimic de blocat), false = îl ține altcineva.
+	 */
+	protected static function lock( $data ) {
+		global $wpdb;
+
+		if ( ! empty( $data['order_id'] ) ) {
+			$contract = 'order|' . $data['order_id'];
+		} elseif ( ! empty( $data['external'] ) ) {
+			$contract = 'external|' . strtolower( $data['number'] );
+		} else {
+			return '';
+		}
+		$name = 'conformkit_' . md5( $wpdb->prefix . $contract );
+		$got  = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		return '0' === (string) $got ? false : $name;
+	}
+
+	/**
+	 * @param string $name Numele din lock().
+	 * @return void
+	 */
+	protected static function unlock( $name ) {
+		global $wpdb;
+
+		if ( '' !== $name ) {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		}
+	}
+
+	/**
+	 * ACSD - Sub lacăt: regulile din pasul 1 se verifică din nou, apoi salvăm.
+	 *
+	 * @param string       $token Tokenul din pasul 1.
+	 * @param array<mixed> $data  Datele din pasul 1.
+	 * @return array{0:WC_Order|null,1:int}|string Comanda + ID-ul, sau mesajul de eroare.
+	 */
+	protected static function confirm( $token, $data ) {
+		global $wpdb;
+
+		// ACSD - Tokenul se consumă o singură dată: doar cererea care reușește ștergerea salvează.
+		if ( ! delete_transient( 'conformkit_w_' . $token ) ) {
+			return __( 'This page expired. Please fill in the form again.', 'conformkit' );
+		}
+
+		$order = ! empty( $data['order_id'] ) && self::woo() ? wc_get_order( $data['order_id'] ) : null;
+		if ( ! $order && ! empty( $data['order_id'] ) ) {
+			return __( 'No order matches this order number and email address.', 'conformkit' );
+		}
+
+		if ( $order ) {
+			// ACSD - Din tabelul nostru, nu din meta: meta comenzii poate fi în cache.
+			$table = ConformKit_Install::table( 'withdrawals' );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$prev    = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order->get_id() ), ARRAY_A );
+			$refusal = self::refusal( $prev ? $prev : self::previous( $order ) );
+			if ( '' !== $refusal ) {
+				return $refusal;
+			}
+		} elseif ( ! empty( $data['external'] ) ) {
+			$contract = self::external( $data );
+			if ( $contract && '' !== $contract['error'] ) {
+				return $contract['error'];
+			}
+		}
+
+		if ( ! $order && ! self::mail_allowed( (string) $data['email'], ! empty( $data['external'] ) ) ) {
+			return __( 'Too many withdrawal statements were sent. Please try again later or contact us by email.', 'conformkit' );
+		}
+
+		$id = self::save( $order, $data );
+		if ( ! $id ) {
+			return __( 'The request could not be saved. Please try again or contact us by email.', 'conformkit' );
+		}
+
+		if ( ! empty( $data['external'] ) ) {
+			/**
+			 * ACSD - A statement for an extension's contract was saved (before the emails): mark the contract there.
+			 *
+			 * @param string       $ref What the extension gave in conformkit_withdrawal_external.
+			 * @param array<mixed> $row Saved statement.
+			 */
+			do_action( 'conformkit_withdrawal_saved', $data['ref'], self::get( $id ) );
+		}
+		return array( $order, $id );
 	}
 
 	/**
@@ -507,8 +709,8 @@ class ConformKit_Withdrawal {
 					'email'         => $data['email'],
 					'address'       => $data['address'],
 					'items'         => $data['items'],
-					'note'          => '',
-					'late'          => 0,
+					'note'          => isset( $data['note'] ) ? $data['note'] : '',
+					'late'          => empty( $data['late'] ) ? 0 : 1,
 					'submitted_at'  => gmdate( 'Y-m-d H:i:s' ),
 				),
 				array( '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
@@ -682,10 +884,11 @@ class ConformKit_Withdrawal {
 	/**
 	 * ACSD - Without WooCommerce: may one more confirmation go to this address, and from this site this hour?
 	 *
-	 * @param string $email Recipient.
+	 * @param string $email    Recipient.
+	 * @param bool   $verified Contract found by number and email: the site cap does not apply.
 	 * @return bool
 	 */
-	public static function mail_allowed( $email ) {
+	public static function mail_allowed( $email, $verified = false ) {
 		/**
 		 * ACSD - Confirmations per recipient per day / per site per hour (no WooCommerce only).
 		 *
@@ -693,7 +896,7 @@ class ConformKit_Withdrawal {
 		 */
 		$per_mail = (int) apply_filters( 'conformkit_withdrawal_mail_per_day', self::MAIL_PER_DAY );
 		$per_site = (int) apply_filters( 'conformkit_withdrawal_site_per_hour', self::SITE_PER_HOUR );
-		return ! self::rate_blocked( 'mail', strtolower( $email ), $per_mail ) && ! self::rate_blocked( 'site', 'all', $per_site );
+		return ! self::rate_blocked( 'mail', strtolower( $email ), $per_mail ) && ( $verified || ! self::rate_blocked( 'site', 'all', $per_site ) );
 	}
 
 	/**
@@ -813,7 +1016,7 @@ class ConformKit_Withdrawal {
 				__( 'New withdrawal – %s', 'conformkit' ),
 				$row['order_number']
 			),
-			'<h2>' . esc_html__( 'New withdrawal', 'conformkit' ) . '</h2>' . $body,
+			'<h2>' . esc_html__( 'New withdrawal', 'conformkit' ) . '</h2>' . $body . ( $row['late'] ? '<p><strong>' . esc_html__( 'Submitted after the withdrawal period.', 'conformkit' ) . '</strong></p>' : '' ),
 			$headers
 		);
 	}
@@ -926,6 +1129,17 @@ class ConformKit_Withdrawal {
 		}
 		// phpcs:enable
 
+		if ( empty( $input ) ) {
+			/**
+			 * ACSD - Prefill the form from an extension's own link; the extension checks the link's key itself.
+			 * Give a number WooCommerce cannot mistake for its own (for example with a prefix).
+			 *
+			 * @param array<string,string> $input Keys: name, number, email, address, items.
+			 */
+			$input = (array) apply_filters( 'conformkit_withdrawal_prefill', array() );
+			$input = array_filter( array_intersect_key( $input, array_flip( array( 'name', 'number', 'email', 'address', 'items' ) ) ), 'is_string' );
+		}
+
 		if ( empty( $input ) && is_user_logged_in() ) {
 			$user  = wp_get_current_user();
 			$input = array(
@@ -951,7 +1165,7 @@ class ConformKit_Withdrawal {
 			<?php $woo = self::woo(); ?>
 			<p class="conformkit-field">
 				<label for="conformkit_order"><?php echo $woo ? esc_html__( 'Order number', 'conformkit' ) : esc_html__( 'Contract, booking or invoice reference', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>
-				<input type="text" id="conformkit_order" name="conformkit_order" maxlength="64" value="<?php echo esc_attr( $val( 'number' ) ); ?>"<?php echo $woo ? ' inputmode="numeric"' : ''; ?> required>
+				<input type="text" id="conformkit_order" name="conformkit_order" maxlength="64" value="<?php echo esc_attr( $val( 'number' ) ); ?>"<?php echo $woo && ! has_filter( 'conformkit_withdrawal_external' ) ? ' inputmode="numeric"' : ''; ?> required>
 			</p>
 			<p class="conformkit-field">
 				<label for="conformkit_email"><?php echo $woo ? esc_html__( 'Email address used for the order', 'conformkit' ) : esc_html__( 'Your email address', 'conformkit' ); ?> <span aria-hidden="true">*</span></label>

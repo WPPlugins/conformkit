@@ -125,15 +125,8 @@ class ConformKit_Anpc {
 						<p><?php esc_html_e( 'Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. ConformKit includes the pictogram and adds the link. Use the shortcode to place it yourself, for example in an Elementor footer.', 'conformkit' ); ?></p>
 						<p class="ck-muted">
 							<?php
-							if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
-								esc_html_e( 'In Elementor, use the widget "ANPC SAL pictogram (Romania)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
-							} else {
-								printf(
-									/* translators: %s: "ConformKit Pro" as a link */
-									esc_html__( '%s adds an Elementor widget and a block for the pictogram.', 'conformkit' ),
-									'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
-								);
-							}
+							/* translators: %s: "ConformKit Pro" as a link */
+							ConformKit_Admin_UI::pro_widget( 'anpc-sal', __( '%s adds an Elementor widget and a block for the pictogram.', 'conformkit' ) );
 							?>
 						</p>
 					</div>

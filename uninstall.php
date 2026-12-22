@@ -23,6 +23,7 @@ foreach ( array(
 	'conformkit_withdrawal_page',
 	'conformkit_withdrawal_days',
 	'conformkit_withdrawal_footer',
+	'conformkit_withdrawal_label',
 	'conformkit_withdrawal_notify',
 	'conformkit_trader_name',
 	'conformkit_trader_cui',
@@ -48,6 +49,7 @@ foreach ( array(
 	'conformkit_mediator',
 	'conformkit_country',
 	'conformkit_complaints_book',
+	'conformkit_setup',
 ) as $conformkit_option ) {
 	delete_option( $conformkit_option );
 }

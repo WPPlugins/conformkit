@@ -137,9 +137,17 @@ class ConformKit_Admin_UI {
 					<h1><?php echo esc_html( self::brand() ); ?></h1>
 					<span><?php echo esc_html( $sub ); ?></span>
 				</div>
-				<span class="ck-pill <?php echo $status['ok'] ? 'ck-pill--ok' : 'ck-pill--err'; ?>"><span class="ck-dot" aria-hidden="true"></span><?php echo esc_html( $status['text'] ); ?><?php foreach ( isset( $status['flags'] ) ? $status['flags'] : array() as $ck_code ) { self::flag( $ck_code ); } ?></span>
+				<span class="ck-pill <?php echo $status['ok'] ? 'ck-pill--ok' : 'ck-pill--err'; ?>"><span class="ck-dot" aria-hidden="true"></span><?php echo esc_html( $status['text'] ); ?>
+				<?php
+				foreach ( isset( $status['flags'] ) ? $status['flags'] : array() as $ck_code ) {
+					self::flag( $ck_code ); }
+				?>
+				</span>
 				<div class="ck-head__actions">
 					<a class="button ck-doc" href="<?php echo esc_url( self::DOCS ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Documentation', 'conformkit' ); ?></a>
+					<?php if ( 'conformkit-setup' !== $page && current_user_can( 'manage_options' ) ) : ?>
+						<a class="button ck-doc" href="<?php echo esc_url( ConformKit_Setup::url( 'shop' ) ); ?>"><?php esc_html_e( 'Setup', 'conformkit' ); ?></a>
+					<?php endif; ?>
 					<?php echo $action; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the caller. ?>
 				</div>
 			</div>
@@ -155,6 +163,24 @@ class ConformKit_Admin_UI {
 	 */
 	public static function brand() {
 		return (string) apply_filters( 'conformkit_admin_brand', __( 'ConformKit', 'conformkit' ) );
+	}
+
+	/**
+	 * ACSD - Says which Pro widget and block do the same job, by the name the installed Pro gives it; else what Pro adds.
+	 *
+	 * @param string $key    Pro element key.
+	 * @param string $upsell Translated sentence, %s = "ConformKit Pro" link.
+	 * @return void
+	 */
+	public static function pro_widget( $key, $upsell ) {
+		// ACSD - Hooked only when Pro runs with a licence.
+		$titles = class_exists( 'CKP_Blocks' ) && has_action( 'elementor/widgets/register', array( 'CKP_Blocks', 'elementor_widgets' ) ) ? CKP_Blocks::titles() : array();
+		if ( isset( $titles[ $key ] ) ) {
+			/* translators: %s: name of the widget */
+			echo esc_html( sprintf( __( 'In Elementor, use the widget "%s" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' ), $titles[ $key ] ) );
+			return;
+		}
+		printf( esc_html( $upsell ), '<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>' );
 	}
 
 	/**
@@ -379,8 +405,8 @@ class ConformKit_Admin_UI {
 			'be' => array( 'v', '#000', '#fae042', '#ed2939' ),
 			'lu' => array( 'h', '#ed2939', '#fff', '#00a1de' ),
 		);
-		$d    = isset( $map[ $lang ] ) ? $map[ $lang ] : array( 'h', '#003399', '#003399', '#003399' );
-		$svg  = '<svg class="ck-flag" viewBox="0 0 60 42" role="img" aria-label="' . esc_attr( $name ) . '">';
+		$d   = isset( $map[ $lang ] ) ? $map[ $lang ] : array( 'h', '#003399', '#003399', '#003399' );
+		$svg = '<svg class="ck-flag" viewBox="0 0 60 42" role="img" aria-label="' . esc_attr( $name ) . '">';
 		switch ( $d[0] ) {
 			case 'gb':
 				$svg .= '<rect width="60" height="42" fill="#012169"/><path d="M0 0 60 42M60 0 0 42" stroke="#fff" stroke-width="8"/><path d="M0 0 60 42M60 0 0 42" stroke="#c8102e" stroke-width="3"/><path d="M30 0v42M0 21h60" stroke="#fff" stroke-width="12"/><path d="M30 0v42M0 21h60" stroke="#c8102e" stroke-width="7"/>';

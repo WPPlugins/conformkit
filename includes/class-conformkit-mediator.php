@@ -245,6 +245,8 @@ class ConformKit_Mediator {
 		switch ( $duty ) {
 			case 'all':
 				return __( 'Shops in this country generally have to show this on their website.', 'conformkit' );
+			case 'soon':
+				return __( 'From 1 January 2027 every business in Belgium has to take part when a consumer goes to the Consumer Ombudsman Service, so show it on your website. Until then: only if you have joined a dispute body, or if the law obliges you to use one.', 'conformkit' );
 			case 'size':
 				return __( 'Shops with more than 10 employees have to say whether they take part in consumer dispute resolution. If you have joined a dispute body, name it.', 'conformkit' );
 			case 'choice':
@@ -373,15 +375,8 @@ class ConformKit_Mediator {
 						<p><a href="<?php echo esc_url( ConformKit_Countries::BODIES_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Official list of dispute bodies, by country (European Commission)', 'conformkit' ); ?></a></p>
 						<p class="ck-muted">
 							<?php
-							if ( defined( 'CKP_VERSION' ) && version_compare( CKP_VERSION, '0.17.0', '>=' ) ) {
-								esc_html_e( 'In Elementor, use the widget "Consumer mediator (France)" from the ConformKit group; in the block editor, the block with the same name.', 'conformkit' );
-							} else {
-								printf(
-									/* translators: %s: "ConformKit Pro" as a link */
-									esc_html__( '%s adds an Elementor widget and a block for these details.', 'conformkit' ),
-									'<a href="https://andreacreative.ro/conformkit/" target="_blank" rel="noopener">ConformKit Pro</a>'
-								);
-							}
+							/* translators: %s: "ConformKit Pro" as a link */
+							ConformKit_Admin_UI::pro_widget( 'mediator', __( '%s adds an Elementor widget and a block for these details.', 'conformkit' ) );
 							?>
 						</p>
 					</div>

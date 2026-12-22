@@ -66,7 +66,7 @@ class ConformKit_Garan {
 	public static function init() {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
 		if ( 'yes' === ConformKit_Shop_Settings::get( 'garan_enabled' ) ) {
-			add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'product' ), 35 );
+			ConformKit_Notice::place( array( __CLASS__, 'product' ), 35 );
 		}
 	}
 
@@ -299,6 +299,9 @@ class ConformKit_Garan {
 	 */
 	public static function product() {
 		global $product;
+		if ( ! ConformKit_Notice::can_place( 'garan' ) ) {
+			return;
+		}
 		$data = self::data( $product );
 		if ( $data ) {
 			echo self::html( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapat în html().

@@ -6,6 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: ro_RO\n"
 "X-Domain: conformkit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
 
 msgid "General"
 msgstr "General"
@@ -33,6 +34,9 @@ msgstr "Documentație"
 
 msgid "ConformKit"
 msgstr "ConformKit"
+
+msgid "In Elementor, use the widget \"%s\" from the ConformKit group; in the block editor, the block with the same name."
+msgstr "În Elementor, folosiți widgetul „%s” din grupul ConformKit; în editorul de blocuri, blocul cu același nume."
 
 msgid "Save changes"
 msgstr "Salvează modificările"
@@ -66,9 +70,6 @@ msgstr "Afișează pictograma SAL în subsol"
 
 msgid "Order ANPC 270/2026 (Monitorul Oficial 420 of 19 May 2026) asks for one SAL pictogram of 250 x 50 pixels linking to https://reclamatiisal.anpc.ro; the old SOL pictogram is no longer used. ConformKit includes the pictogram and adds the link. Use the shortcode to place it yourself, for example in an Elementor footer."
 msgstr "Ordinul ANPC 270/2026 (Monitorul Oficial 420 din 19 mai 2026) cere o singură pictogramă SAL de 250 x 50 pixeli, cu link către https://reclamatiisal.anpc.ro; vechea pictogramă SOL nu se mai folosește. ConformKit include pictograma și adaugă linkul. Folosiți shortcode-ul ca să o plasați singur, de exemplu într-un footer Elementor."
-
-msgid "In Elementor, use the widget \"ANPC SAL pictogram (Romania)\" from the ConformKit group; in the block editor, the block with the same name."
-msgstr "În Elementor, folosiți widgetul „ANPC SAL pictogram (Romania)” din grupul ConformKit; în editorul de blocuri, blocul cu același nume."
 
 msgid "%s adds an Elementor widget and a block for the pictogram."
 msgstr "%s adaugă un widget Elementor și un bloc pentru pictogramă."
@@ -231,6 +232,9 @@ msgstr "Afișează linkul în subsol"
 
 msgid "The link opens livroreclamacoes.pt. Register your business on that platform first. Use the shortcode to place the link yourself."
 msgstr "Linkul deschide livroreclamacoes.pt. Înregistrați-vă mai întâi firma pe acea platformă. Folosiți shortcode-ul ca să puneți singur linkul."
+
+msgid "%s adds an Elementor widget and a block for this link."
+msgstr "%s adaugă un widget Elementor și un bloc pentru acest link."
 
 msgid "Austria"
 msgstr "Austria"
@@ -454,9 +458,6 @@ msgstr "ConformKit afișează doar ce introduceți. Multe țări cer aceste date
 msgid "Official list of dispute bodies, by country (European Commission)"
 msgstr "Lista oficială a organismelor, pe țări (Comisia Europeană)"
 
-msgid "In Elementor, use the widget \"Consumer mediator (France)\" from the ConformKit group; in the block editor, the block with the same name."
-msgstr "În Elementor, folosiți widgetul „Consumer mediator (France)” din grupul ConformKit; în editorul de blocuri, blocul cu același nume."
-
 msgid "%s adds an Elementor widget and a block for these details."
 msgstr "%s adaugă un widget Elementor și un bloc pentru aceste date."
 
@@ -522,6 +523,12 @@ msgstr "Ultima verificare: %s."
 
 msgid "No link to the old ODR platform found."
 msgstr "Nu s-a găsit niciun link către vechea platformă ODR."
+
+msgid "Found in %d place. Remove the link or replace it with the dispute resolution body that applies to you."
+msgid_plural "Found in %d places. Remove the link or replace it with the dispute resolution body that applies to you."
+msgstr[0] "Găsit într-un loc (%d). Ștergeți linkul sau înlocuiți-l cu organismul de soluționare a litigiilor care vi se aplică."
+msgstr[1] "Găsit în %d locuri. Ștergeți linkul sau înlocuiți-l cu organismul de soluționare a litigiilor care vi se aplică."
+msgstr[2] "Găsit în %d de locuri. Ștergeți linkul sau înlocuiți-l cu organismul de soluționare a litigiilor care vi se aplică."
 
 msgid "Where"
 msgstr "Unde"
@@ -699,6 +706,12 @@ msgstr "Nepublicată"
 
 msgid "Official files"
 msgstr "Fișiere oficiale"
+
+msgid "%d language"
+msgid_plural "%d languages"
+msgstr[0] "%d limbă"
+msgstr[1] "%d limbi"
+msgstr[2] "%d de limbi"
 
 msgid "Shortcode"
 msgstr "Shortcode"
